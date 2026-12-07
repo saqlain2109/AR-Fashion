@@ -5,25 +5,35 @@ import AdminSidebar from './AdminSidebar';
 import Link from 'next/link';
 import { ExternalLink, ShieldCheck, Loader2, Menu } from 'lucide-react';
 
-export default function AdminLayoutClient({ children, serverUser = null, categoryCount = 0 }) {
+export default function AdminLayoutClient({
+  children,
+  serverUser = null,
+  categoryCount = 0,
+  initialStoreBrand = { name: 'Adaa Boutique', logo: '/images/adaa-boutique-logo.jpg' },
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const isLoginPage = pathname === '/admin/login';
 
   const [user, setUser] = useState(serverUser);
   const [checkingAuth, setCheckingAuth] = useState(!serverUser && !isLoginPage);
-  const [storeName, setStoreName] = useState('AR Fashion House');
+  const [storeName, setStoreName] = useState(initialStoreBrand?.name || 'Adaa Boutique');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.settings?.businessName) {
-          setStoreName(data.settings.businessName);
-        }
-      })
-      .catch(() => {});
+    if (initialStoreBrand?.name) {
+      setStoreName(initialStoreBrand.name);
+    }
+  }, [initialStoreBrand]);
+
+  useEffect(() => {
+    const handleSettingsUpdate = (e) => {
+      if (e?.detail?.businessName) {
+        setStoreName(e.detail.businessName);
+      }
+    };
+    window.addEventListener('store_settings_updated', handleSettingsUpdate);
+    return () => window.removeEventListener('store_settings_updated', handleSettingsUpdate);
   }, []);
 
   useEffect(() => {
@@ -91,6 +101,7 @@ export default function AdminLayoutClient({ children, serverUser = null, categor
       <AdminSidebar
         userRole={currentUser.role || 'ADMIN'}
         categoryCount={categoryCount}
+        initialStoreBrand={initialStoreBrand}
         isOpenMobile={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />

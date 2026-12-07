@@ -1,17 +1,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
-  Filter,
   X,
   Check,
   ArrowUpDown,
   ShoppingBag,
-  Sparkles,
   SlidersHorizontal,
   RotateCcw,
-  Crown,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import Portal from '@/components/ui/Portal';
@@ -32,10 +28,8 @@ export default function ShopCatalogClient({
   inStockOnly = false,
   filterType = '',
 }) {
-  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Close drawer on ESC key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setDrawerOpen(false);
@@ -52,7 +46,6 @@ export default function ShopCatalogClient({
     };
   }, [drawerOpen]);
 
-  // Helper to construct filter URL
   const buildUrl = (overrides = {}) => {
     const params = new URLSearchParams();
 
@@ -77,7 +70,6 @@ export default function ShopCatalogClient({
     return `/shop${queryString ? `?${queryString}` : ''}`;
   };
 
-  // Count how many filters are active
   const activeFilterCount = [
     Boolean(categorySlug),
     Boolean(sizeFilter),
@@ -90,19 +82,18 @@ export default function ShopCatalogClient({
 
   return (
     <div className="space-y-6">
-      {/* 1. Sleek Luxury Top Filter & Sorting Bar */}
-      <div className="bg-[#0E0E14] rounded-2xl border border-amber-500/20 p-3 sm:p-4 shadow-lg space-y-3">
+      {/* 1. Top Filter & Sorting Bar */}
+      <div className="bg-white rounded-2xl border border-[#EDE2E5] p-3 sm:p-4 shadow-2xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Filter Trigger Button */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setDrawerOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 gold-gradient-btn text-black rounded-xl text-xs font-black transition-all shadow-md active:scale-95 cursor-pointer uppercase tracking-wider"
+              className="flex items-center gap-2 px-4 py-2.5 btn-berry rounded-xl text-xs font-bold cursor-pointer"
             >
-              <SlidersHorizontal size={14} className="text-black" />
+              <SlidersHorizontal size={14} />
               <span>Filter Products</span>
               {activeFilterCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-black text-amber-300 font-black text-[10px] flex items-center justify-center border border-amber-400">
+                <span className="w-5 h-5 rounded-full bg-white text-[#B01453] font-extrabold text-[10px] flex items-center justify-center">
                   {activeFilterCount}
                 </span>
               )}
@@ -111,7 +102,7 @@ export default function ShopCatalogClient({
             {activeFilterCount > 0 && (
               <Link
                 href="/shop"
-                className="text-xs text-rose-400 hover:text-rose-300 font-bold px-2 py-1 flex items-center gap-1 hover:underline"
+                className="text-xs text-[#B01453] hover:text-[#8E0E42] font-semibold px-2 py-1 flex items-center gap-1 hover:underline"
               >
                 <RotateCcw size={12} />
                 <span className="hidden sm:inline">Reset Filters</span>
@@ -119,13 +110,12 @@ export default function ShopCatalogClient({
             )}
           </div>
 
-          {/* Right: Quick Sorting */}
-          <div className="flex items-center gap-1.5 sm:gap-2 text-xs">
-            <span className="text-stone-400 font-semibold hidden md:inline flex items-center gap-1">
-              <ArrowUpDown size={13} className="text-amber-400" />
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs max-w-full overflow-x-auto">
+            <span className="text-[#8A797F] font-medium hidden md:inline flex items-center gap-1 shrink-0">
+              <ArrowUpDown size={13} className="text-[#9F723B]" />
               Sort:
             </span>
-            <div className="flex items-center gap-1 bg-[#14141C] p-1 rounded-xl border border-white/5">
+            <div className="flex items-center gap-1 bg-[#FCF9F7] p-1 rounded-xl border border-[#EDE2E5] shrink-0">
               {[
                 { label: 'Newest', key: 'newest' },
                 { label: 'Price: Low-High', key: 'price_asc' },
@@ -134,10 +124,10 @@ export default function ShopCatalogClient({
                 <Link
                   key={s.key}
                   href={buildUrl({ sort: s.key })}
-                  className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
+                  className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
                     sort === s.key
-                      ? 'gold-gradient-btn text-black shadow-sm font-black'
-                      : 'text-stone-400 hover:text-amber-300'
+                      ? 'bg-[#24141B] text-white shadow-2xs'
+                      : 'text-[#5C4D52] hover:text-[#B01453]'
                   }`}
                 >
                   {s.label}
@@ -147,17 +137,17 @@ export default function ShopCatalogClient({
           </div>
         </div>
 
-        {/* Active Filter Chips / Pills */}
+        {/* Active Filter Chips */}
         {activeFilterCount > 0 && (
-          <div className="pt-2 border-t border-white/5 flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-[11px] font-bold text-amber-400/70 uppercase tracking-widest mr-1">
+          <div className="pt-2 border-t border-[#F3EAED] flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-[11px] font-bold text-[#8A797F] uppercase tracking-wider mr-1">
               Active:
             </span>
 
             {categorySlug && (
               <Link
                 href={buildUrl({ category: '' })}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold hover:bg-amber-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDF2F6] border border-[#F9CEE0] text-[#B01453] font-semibold hover:bg-[#FCE7EF] transition-colors"
               >
                 <span>Category: {activeCategoryObj?.name || categorySlug}</span>
                 <X size={12} />
@@ -167,7 +157,7 @@ export default function ShopCatalogClient({
             {sizeFilter && (
               <Link
                 href={buildUrl({ size: '' })}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold hover:bg-amber-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDF2F6] border border-[#F9CEE0] text-[#B01453] font-semibold hover:bg-[#FCE7EF] transition-colors"
               >
                 <span>Size: {sizeFilter}</span>
                 <X size={12} />
@@ -177,7 +167,7 @@ export default function ShopCatalogClient({
             {colourFilter && (
               <Link
                 href={buildUrl({ colour: '' })}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold hover:bg-amber-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDF2F6] border border-[#F9CEE0] text-[#B01453] font-semibold hover:bg-[#FCE7EF] transition-colors"
               >
                 <span>Colour: {colourFilter}</span>
                 <X size={12} />
@@ -187,9 +177,9 @@ export default function ShopCatalogClient({
             {inStockOnly && (
               <Link
                 href={buildUrl({ inStock: '' })}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold hover:bg-amber-500/20 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDF2F6] border border-[#F9CEE0] text-[#B01453] font-semibold hover:bg-[#FCE7EF] transition-colors"
               >
-                <span>In-Stock Only</span>
+                <span>In Stock Only</span>
                 <X size={12} />
               </Link>
             )}
@@ -197,7 +187,7 @@ export default function ShopCatalogClient({
             {searchQuery && (
               <Link
                 href={buildUrl({ search: '' })}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-600 text-stone-200 font-bold hover:bg-stone-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F1EE] border border-[#DFCFD4] text-[#22161A] font-semibold hover:bg-[#EDE2E5] transition-colors"
               >
                 <span>&ldquo;{searchQuery}&rdquo;</span>
                 <X size={12} />
@@ -207,32 +197,27 @@ export default function ShopCatalogClient({
         )}
       </div>
 
-      {/* 2. Slide-Over Filter Drawer Modal (Obsidian & Gold Glass) */}
+      {/* 2. Slide-Over Filter Drawer */}
       {drawerOpen && (
         <Portal>
           <div className="fixed inset-0 z-[9999] flex justify-end">
-            {/* Backdrop */}
             <div
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 bg-black/80 backdrop-blur-xs transition-opacity animate-in fade-in"
+              className="fixed inset-0 bg-[#24141B]/50 backdrop-blur-xs transition-opacity animate-in fade-in"
             />
 
-            {/* Slide-in Panel */}
-            <div className="relative w-full max-w-md bg-[#0C0C12] text-stone-100 h-full shadow-2xl border-l border-amber-500/30 flex flex-col z-10 animate-in slide-in-from-right duration-300">
-              {/* Drawer Top Header */}
-              <div className="p-4 sm:p-5 border-b border-amber-500/20 flex items-center justify-between bg-[#07070A]">
-                <div className="flex items-center gap-2.5">
-                  <Crown size={18} className="text-amber-400" />
-                  <div>
-                    <h3 className="font-royal-title font-black text-base text-white">Filter Catalog</h3>
-                    <p className="text-[10px] text-amber-300/80 uppercase tracking-widest">
-                      Tailor by collection, size & colour
-                    </p>
-                  </div>
+            <div className="relative w-full max-w-md bg-white text-[#22161A] h-full shadow-2xl border-l border-[#EDE2E5] flex flex-col z-10 animate-in slide-in-from-right duration-300">
+              {/* Drawer Header */}
+              <div className="p-4 sm:p-5 border-b border-[#EDE2E5] flex items-center justify-between bg-[#FCF9F7]">
+                <div>
+                  <h3 className="font-serif-luxury font-bold text-xl text-[#22161A]">Filter Catalog</h3>
+                  <p className="text-[11px] text-[#8A797F]">
+                    Refine by category, size, colour &amp; availability
+                  </p>
                 </div>
                 <button
                   onClick={() => setDrawerOpen(false)}
-                  className="p-1.5 rounded-xl text-stone-400 hover:text-white hover:bg-white/10 transition-colors"
+                  className="p-1.5 rounded-xl text-[#8A797F] hover:text-[#22161A] hover:bg-[#F7F1EE] transition-colors"
                 >
                   <X size={20} />
                 </button>
@@ -240,17 +225,17 @@ export default function ShopCatalogClient({
 
               {/* Drawer Content */}
               <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 text-xs">
-                {/* 1. Category Options */}
+                {/* Categories */}
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-amber-400 uppercase tracking-widest text-[11px]">
-                      Collection / Category
+                    <h4 className="font-bold text-[#9F723B] uppercase tracking-widest text-[11px]">
+                      Category
                     </h4>
                     {categorySlug && (
                       <Link
                         href={buildUrl({ category: '' })}
                         onClick={() => setDrawerOpen(false)}
-                        className="text-[11px] text-amber-300 font-bold hover:underline"
+                        className="text-[11px] text-[#B01453] font-semibold hover:underline"
                       >
                         Show All
                       </Link>
@@ -262,12 +247,12 @@ export default function ShopCatalogClient({
                       onClick={() => setDrawerOpen(false)}
                       className={`flex items-center justify-between p-2.5 rounded-xl border transition-all ${
                         !categorySlug
-                          ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 font-bold'
-                          : 'bg-[#121218] border-white/5 text-stone-300 hover:bg-[#181822]'
+                          ? 'bg-[#FDF2F6] border-[#B01453]/40 text-[#B01453] font-bold'
+                          : 'bg-[#FCF9F7] border-[#EDE2E5] text-[#3A2B30] hover:bg-[#F7F1EE]'
                       }`}
                     >
                       <span>All Collections</span>
-                      {!categorySlug && <Check size={14} className="text-amber-400" />}
+                      {!categorySlug && <Check size={14} className="text-[#B01453]" />}
                     </Link>
 
                     {categories.map((c) => {
@@ -279,8 +264,8 @@ export default function ShopCatalogClient({
                           onClick={() => setDrawerOpen(false)}
                           className={`flex items-center justify-between p-2.5 rounded-xl border transition-all ${
                             isSelected
-                              ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 font-bold'
-                              : 'bg-[#121218] border-white/5 text-stone-300 hover:bg-[#181822]'
+                              ? 'bg-[#FDF2F6] border-[#B01453]/40 text-[#B01453] font-bold'
+                              : 'bg-[#FCF9F7] border-[#EDE2E5] text-[#3A2B30] hover:bg-[#F7F1EE]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
@@ -289,33 +274,33 @@ export default function ShopCatalogClient({
                             )}
                             <span>{c.name}</span>
                           </div>
-                          {isSelected && <Check size={14} className="text-amber-400" />}
+                          {isSelected && <Check size={14} className="text-[#B01453]" />}
                         </Link>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* 2. In-Stock Only Toggle */}
-                <div className="border-t border-white/5 pt-5">
+                {/* In-Stock Toggle */}
+                <div className="border-t border-[#F3EAED] pt-5">
                   <Link
                     href={buildUrl({ inStock: inStockOnly ? '' : 'true' })}
                     onClick={() => setDrawerOpen(false)}
                     className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
                       inStockOnly
-                        ? 'bg-amber-500/15 border-amber-500/50 text-amber-300 font-bold'
-                        : 'bg-[#121218] border-white/5 text-stone-300 hover:bg-[#181822]'
+                        ? 'bg-[#FDF2F6] border-[#B01453]/40 text-[#B01453] font-bold'
+                        : 'bg-[#FCF9F7] border-[#EDE2E5] text-[#3A2B30] hover:bg-[#F7F1EE]'
                     }`}
                   >
                     <div>
-                      <div className="font-bold text-xs">Ready-to-Ship / In Stock Only</div>
-                      <div className="text-[10px] text-stone-400">Hide outfits currently sold out</div>
+                      <div className="font-bold text-xs">Ready-to-Ship Only</div>
+                      <div className="text-[10px] text-[#8A797F]">Hide sold-out items</div>
                     </div>
                     <div
                       className={`w-5 h-5 rounded-md border flex items-center justify-center ${
                         inStockOnly
-                          ? 'bg-amber-400 border-amber-400 text-black'
-                          : 'border-stone-600 bg-stone-900'
+                          ? 'bg-[#B01453] border-[#B01453] text-white'
+                          : 'border-[#DFCFD4] bg-white'
                       }`}
                     >
                       {inStockOnly && <Check size={13} strokeWidth={3} />}
@@ -323,20 +308,20 @@ export default function ShopCatalogClient({
                   </Link>
                 </div>
 
-                {/* 3. Sizes */}
+                {/* Sizes */}
                 {availableSizes.length > 0 && (
-                  <div className="border-t border-white/5 pt-5 space-y-2.5">
+                  <div className="border-t border-[#F3EAED] pt-5 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-amber-400 uppercase tracking-widest text-[11px]">
-                        Available Sizes
+                      <h4 className="font-bold text-[#9F723B] uppercase tracking-widest text-[11px]">
+                        Size
                       </h4>
                       {sizeFilter && (
                         <Link
                           href={buildUrl({ size: '' })}
                           onClick={() => setDrawerOpen(false)}
-                          className="text-[11px] text-amber-300 font-bold hover:underline"
+                          className="text-[11px] text-[#B01453] font-semibold hover:underline"
                         >
-                          Clear Size
+                          Clear
                         </Link>
                       )}
                     </div>
@@ -350,8 +335,8 @@ export default function ShopCatalogClient({
                             onClick={() => setDrawerOpen(false)}
                             className={`py-2 px-1 text-center rounded-xl border text-xs font-mono font-bold transition-all ${
                               isSelected
-                                ? 'gold-gradient-btn text-black shadow-md'
-                                : 'bg-[#121218] text-stone-300 border-white/5 hover:bg-[#181822] hover:text-white'
+                                ? 'bg-[#B01453] text-white border-[#B01453]'
+                                : 'bg-[#FCF9F7] text-[#3A2B30] border-[#EDE2E5] hover:border-[#C9A476]'
                             }`}
                           >
                             {sz}
@@ -362,20 +347,20 @@ export default function ShopCatalogClient({
                   </div>
                 )}
 
-                {/* 4. Colour Palette */}
+                {/* Colours */}
                 {availableColours.length > 0 && (
-                  <div className="border-t border-white/5 pt-5 space-y-2.5">
+                  <div className="border-t border-[#F3EAED] pt-5 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-amber-400 uppercase tracking-widest text-[11px]">
-                        Colour Palette
+                      <h4 className="font-bold text-[#9F723B] uppercase tracking-widest text-[11px]">
+                        Colour
                       </h4>
                       {colourFilter && (
                         <Link
                           href={buildUrl({ colour: '' })}
                           onClick={() => setDrawerOpen(false)}
-                          className="text-[11px] text-amber-300 font-bold hover:underline"
+                          className="text-[11px] text-[#B01453] font-semibold hover:underline"
                         >
-                          Clear Colour
+                          Clear
                         </Link>
                       )}
                     </div>
@@ -388,15 +373,15 @@ export default function ShopCatalogClient({
                             key={cl}
                             href={buildUrl({ colour: isSelected ? '' : cl })}
                             onClick={() => setDrawerOpen(false)}
-                            className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-bold transition-all ${
+                            className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-semibold transition-all ${
                               isSelected
-                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-sm'
-                                : 'bg-[#121218] text-stone-300 border-white/5 hover:bg-[#181822]'
+                                ? 'bg-[#FDF2F6] text-[#B01453] border-[#B01453]/40'
+                                : 'bg-[#FCF9F7] text-[#3A2B30] border-[#EDE2E5] hover:border-[#C9A476]'
                             }`}
                           >
                             <span
-                              className="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0"
-                              style={{ backgroundColor: matchVar?.colourCode || '#1E293B' }}
+                              className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                              style={{ backgroundColor: matchVar?.colourCode || '#22161A' }}
                             />
                             <span className="truncate">{cl}</span>
                           </Link>
@@ -407,19 +392,19 @@ export default function ShopCatalogClient({
                 )}
               </div>
 
-              {/* Drawer Bottom Bar */}
-              <div className="p-4 border-t border-amber-500/20 bg-[#07070A] flex items-center justify-between gap-3">
+              {/* Drawer Footer */}
+              <div className="p-4 border-t border-[#EDE2E5] bg-[#FCF9F7] flex items-center justify-between gap-3">
                 <Link
                   href="/shop"
                   onClick={() => setDrawerOpen(false)}
-                  className="px-4 py-2.5 border border-amber-500/30 text-stone-300 hover:text-white hover:bg-white/5 rounded-xl text-xs font-bold transition-colors uppercase tracking-wider"
+                  className="px-4 py-2.5 border border-[#DFCFD4] text-[#3A2B30] hover:bg-white rounded-xl text-xs font-bold transition-colors"
                 >
                   Reset All
                 </Link>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="flex-1 py-2.5 gold-gradient-btn text-black rounded-xl text-xs font-black shadow-md transition-all uppercase tracking-wider cursor-pointer"
+                  className="flex-1 py-2.5 btn-berry rounded-xl text-xs font-bold cursor-pointer"
                 >
                   View {products.length} Results &rarr;
                 </button>
@@ -431,17 +416,17 @@ export default function ShopCatalogClient({
 
       {/* 3. Product Grid */}
       {products.length === 0 ? (
-        <div className="bg-[#0E0E14] rounded-3xl border border-amber-500/20 p-12 text-center space-y-4 my-6">
-          <div className="w-16 h-16 rounded-full bg-stone-900 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
-            <ShoppingBag size={28} />
+        <div className="bg-white rounded-3xl border border-[#EDE2E5] p-12 text-center space-y-4 my-6">
+          <div className="w-16 h-16 rounded-full bg-[#FDF2F6] text-[#B01453] flex items-center justify-center mx-auto">
+            <ShoppingBag size={26} />
           </div>
-          <h3 className="font-royal-title font-bold text-white text-lg">No Outfits Found</h3>
-          <p className="text-xs text-stone-400 max-w-sm mx-auto leading-relaxed">
-            We couldn&apos;t find any outfits matching your selected filter criteria. Try clearing some filters.
+          <h3 className="font-serif-luxury font-bold text-[#22161A] text-xl">No Outfits Found</h3>
+          <p className="text-xs text-[#8A797F] max-w-sm mx-auto leading-relaxed">
+            No items matched your selected filters. Try clearing one or more filters to view all styles.
           </p>
           <Link
             href="/shop"
-            className="inline-block px-5 py-2.5 gold-gradient-btn text-black rounded-xl text-xs font-black shadow-sm uppercase tracking-wider"
+            className="inline-block px-6 py-2.5 btn-berry rounded-full text-xs font-bold"
           >
             Reset All Filters
           </Link>
@@ -451,7 +436,7 @@ export default function ShopCatalogClient({
           {products.map((prod) => {
             const totalStock = prod.variants?.reduce((s, v) => s + (v.stock || 0), 0) ?? 0;
             const isOutOfStock = totalStock <= 0;
-            const uniqueColours = [...new Set(prod.variants?.map((v) => v.colourCode || '#1E293B'))].slice(0, 4);
+            const uniqueColours = [...new Set(prod.variants?.map((v) => v.colourCode || '#22161A'))].slice(0, 4);
 
             const colourSpecific = colourFilter
               ? prod.images?.find((img) => img.colour && img.colour.toLowerCase() === colourFilter.toLowerCase())?.url
@@ -462,10 +447,9 @@ export default function ShopCatalogClient({
               <Link
                 key={prod.id}
                 href={`/product/${prod.slug}`}
-                className="group bg-[#0E0E14] rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-500/20 shadow-md hover:border-amber-400/70 hover:shadow-2xl hover:shadow-amber-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
+                className="group bg-white rounded-2xl overflow-hidden border border-[#EDE2E5] hover:border-[#C9A476] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
               >
-                {/* Photo showcase with badges */}
-                <div className="aspect-[3/4] w-full overflow-hidden bg-stone-900 relative">
+                <div className="aspect-[3/4] w-full overflow-hidden bg-[#F7F1EE] relative">
                   {cardImage ? (
                     <img
                       src={cardImage}
@@ -476,47 +460,45 @@ export default function ShopCatalogClient({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-stone-500 text-xs">
+                    <div className="w-full h-full flex items-center justify-center text-[#8A797F] text-xs">
                       No Photo
                     </div>
                   )}
 
                   <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
                     {prod.isNewArrival && (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-black text-amber-400 border border-amber-500/40 shadow-xs">
-                        NEW
+                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-white/95 text-[#B01453] border border-[#EDE2E5]">
+                        New
                       </span>
                     )}
                     {isOutOfStock && (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-950 text-rose-300 border border-rose-800 shadow-xs">
+                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#24141B] text-white">
                         Sold Out
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Details Card */}
                 <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between">
                   <div>
-                    <span className="text-[9px] sm:text-[10px] font-bold text-amber-400/80 uppercase tracking-widest">
+                    <span className="text-[9px] sm:text-[10px] font-semibold text-[#9F723B] uppercase tracking-wider">
                       {prod.category?.name}
                     </span>
-                    <h3 className="font-serif-luxury font-bold text-stone-100 text-xs sm:text-sm mt-0.5 line-clamp-2 leading-snug group-hover:text-amber-300 transition-colors">
+                    <h3 className="font-serif-luxury font-bold text-[#22161A] text-xs sm:text-base mt-0.5 line-clamp-2 leading-snug group-hover:text-[#B01453] transition-colors">
                       {prod.name}
                     </h3>
 
-                    {/* Colour dots */}
                     {uniqueColours.length > 0 && (
                       <div className="flex items-center gap-1 mt-1.5">
                         {uniqueColours.map((code, idx) => (
                           <span
                             key={idx}
-                            className="w-2.5 h-2.5 rounded-full border border-white/20"
+                            className="w-2.5 h-2.5 rounded-full border border-black/15"
                             style={{ backgroundColor: code }}
                           />
                         ))}
                         {prod.variants?.length > 4 && (
-                          <span className="text-[9px] text-stone-500 font-semibold ml-0.5">
+                          <span className="text-[9px] text-[#8A797F] font-semibold ml-0.5">
                             +{prod.variants.length - 4}
                           </span>
                         )}
@@ -524,20 +506,19 @@ export default function ShopCatalogClient({
                     )}
                   </div>
 
-                  {/* Fully mobile-proof pricing & action button row */}
-                  <div className="pt-2 mt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                  <div className="pt-2.5 mt-2.5 border-t border-[#F3EAED] flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-baseline gap-1">
-                      <span className="text-xs sm:text-base font-black text-amber-400 font-serif-luxury">
+                      <span className="text-sm sm:text-base font-bold text-[#22161A]">
                         {formatPrice(prod.sellingPrice, currencySymbol)}
                       </span>
                       {prod.originalPrice && prod.originalPrice > prod.sellingPrice && (
-                        <span className="text-[9px] sm:text-xs text-stone-500 line-through">
+                        <span className="text-[10px] sm:text-xs text-[#8A797F] line-through">
                           {formatPrice(prod.originalPrice, currencySymbol)}
                         </span>
                       )}
                     </div>
-                    <span className="text-[9px] sm:text-[11px] font-extrabold gold-gradient-btn px-2 py-0.5 rounded-md self-start sm:self-auto shrink-0">
-                      View Piece &rarr;
+                    <span className="text-[10px] sm:text-[11px] font-semibold text-[#B01453] bg-[#FDF2F6] px-2.5 py-0.5 rounded-full group-hover:bg-[#B01453] group-hover:text-white transition-colors shrink-0">
+                      View &rarr;
                     </span>
                   </div>
                 </div>

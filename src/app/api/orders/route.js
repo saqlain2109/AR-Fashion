@@ -51,6 +51,7 @@ export async function POST(req) {
       customerPhone,
       deliveryAddress,
       city,
+      isMumbra,
       postalCode,
       notes,
       items = [],
@@ -71,6 +72,12 @@ export async function POST(req) {
     }
 
     const cleanCity = (city && city.trim()) || '';
+    const isMumbraOrder =
+      Boolean(isMumbra) ||
+      /mumbra/i.test(deliveryAddress) ||
+      /mumbra/i.test(cleanCity) ||
+      String(postalCode || '').trim() === '400612';
+    const finalCity = cleanCity || (isMumbraOrder ? 'Mumbra' : '');
 
     // Fetch store settings for shipping charges & phone
     const settings = await prisma.storeSettings.findUnique({ where: { id: 'default' } });
@@ -134,10 +141,10 @@ export async function POST(req) {
         });
       }
 
-      // Calculate shipping
-      const freeThreshold = settings?.freeShippingThreshold || 2000;
-      const baseShipping = settings?.shippingCharge || 100;
-      const shippingCharge = subtotal >= freeThreshold ? 0 : baseShipping;
+      // Calculate shipping (Free for Mumbra local orders or orders meeting freeThreshold)
+      const freeThreshold = settings?.freeShippingThreshold ?? 2000;
+      const baseShipping = settings?.shippingCharge ?? 100;
+      const shippingCharge = isMumbraOrder || subtotal >= freeThreshold ? 0 : baseShipping;
       const total = subtotal + shippingCharge;
 
       // Unique Order Number
@@ -149,7 +156,7 @@ export async function POST(req) {
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           deliveryAddress: deliveryAddress.trim(),
-          city: cleanCity,
+          city: finalCity,
           postalCode: postalCode?.trim() || null,
           notes: notes?.trim() || null,
           subtotal,
@@ -167,9 +174,10 @@ export async function POST(req) {
     });
 
     const currencySym = settings?.currencySymbol || '₹';
+    const storeTitle = (settings?.businessName || 'Adaa Boutique').toUpperCase();
 
     // Format professional WhatsApp direct order message
-    let waMessage = `*NEW ORDER - AR FASHION HOUSE*\n`;
+    let waMessage = `*NEW ORDER - ${storeTitle}*\n`;
     waMessage += `==========================\n`;
     waMessage += `*Order ID:* ${result.order.orderNumber}\n`;
     waMessage += `*Date:* ${new Date().toLocaleDateString('en-GB')}\n\n`;

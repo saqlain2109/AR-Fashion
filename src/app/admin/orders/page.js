@@ -26,8 +26,10 @@ export default function AdminOrdersPage() {
   const [toastMessage, setToastMessage] = useState('');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState('ALL');
 
-  // Order Details Drawer/Modal
+  // Order Details Drawer/Modal & Invoice Modal
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [storeSettings, setStoreSettings] = useState(null);
   const [statusVal, setStatusVal] = useState('PENDING');
   const [internalNotesVal, setInternalNotesVal] = useState('');
   const [savingOrder, setSavingOrder] = useState(false);
@@ -54,8 +56,11 @@ export default function AdminOrdersPage() {
 
       const sRes = await fetch('/api/settings');
       const sData = await sRes.json();
-      if (sData.success && sData.settings?.currencySymbol) {
-        setCurrencySymbol(sData.settings.currencySymbol);
+      if (sData.success && sData.settings) {
+        setStoreSettings(sData.settings);
+        if (sData.settings.currencySymbol) {
+          setCurrencySymbol(sData.settings.currencySymbol);
+        }
       }
     } catch (e) {
       console.error(e);
@@ -113,19 +118,137 @@ export default function AdminOrdersPage() {
 
   const handleDeleteOrder = async (order) => {
     try {
-      const res = await fetch(`/api/orders/${order.id}`, { method: 'DELETE' });
+      const token = typeof window !== 'undefined' ? localStorage.getItem('ar_admin_token') : null;
+      const headers = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/orders/${order.id}`, {
+        method: 'DELETE',
+        headers,
+        credentials: 'include',
+      });
       const data = await res.json();
       if (data.success) {
         showToast(`Order deleted`);
         fetchOrders();
+      } else {
+        alert(data.error || 'Failed to delete order');
       }
     } catch (e) {
       alert('Failed to delete order');
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrintInvoice = (order) => {
+    if (!order) return;
+    const brandName = storeSettings?.businessName || 'Adaa Boutique';
+    const phone = storeSettings?.primaryPhone || '';
+    const email = storeSettings?.businessEmail || '';
+    const address = storeSettings?.address || '';
+
+    const itemsRows = (order.items || [])
+      .map(
+        (item, idx) => `
+        <tr>
+          <td style="padding:10px 8px;border-bottom:1px solid #eee;">${idx + 1}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #eee;">
+            <strong>${item.productName}</strong><br/>
+            <span style="font-size:11px;color:#666;">Colour: ${item.colour} | Size: ${item.size}${item.sku ? ` | SKU: ${item.sku}` : ''}</span>
+          </td>
+          <td style="padding:10px 8px;border-bottom:1px solid #eee;text-align:center;">${item.quantity}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #eee;text-align:right;">${formatPrice(item.unitPrice, currencySymbol)}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:bold;">${formatPrice(item.totalPrice, currencySymbol)}</td>
+        </tr>`
+      )
+      .join('');
+
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Invoice INV-${order.orderNumber} | ${brandName}</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #22161A; margin: 0; padding: 32px; background: #fff; }
+    .box { max-width: 780px; margin: 0 auto; border: 1px solid #e5d8dc; border-radius: 12px; padding: 32px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #B01453; padding-bottom: 18px; margin-bottom: 24px; }
+    .brand { font-size: 24px; font-weight: 800; color: #B01453; margin: 0 0 4px 0; }
+    .muted { color: #666; font-size: 12px; line-height: 1.5; }
+    .inv-meta { text-align: right; font-size: 12px; }
+    .inv-title { font-size: 18px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #22161A; margin: 0 0 6px 0; }
+    .grid { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 24px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+    th { background: #FCF9F7; text-align: left; padding: 10px 8px; border-bottom: 2px solid #e5d8dc; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5C4D52; }
+    .totals { width: 280px; margin-left: auto; font-size: 13px; }
+    .totals-row { display: flex; justify-content: space-between; padding: 6px 0; }
+    .grand { border-top: 2px solid #22161A; margin-top: 6px; padding-top: 10px; font-size: 16px; font-weight: 800; color: #B01453; }
+    .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #eee; font-size: 11px; color: #777; text-align: center; }
+    @media print { body { padding: 0; } .box { border: none; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="header">
+      <div>
+        <h1 class="brand">${brandName}</h1>
+        <div class="muted">
+          ${address ? `${address}<br/>` : ''}
+          ${phone ? `Phone / WhatsApp: ${phone}<br/>` : ''}
+          ${email ? `Email: ${email}` : ''}
+        </div>
+      </div>
+      <div class="inv-meta">
+        <div class="inv-title">Order Invoice</div>
+        <div><strong>Invoice No:</strong> INV-${order.orderNumber}</div>
+        <div><strong>Order ID:</strong> ${order.orderNumber}</div>
+        <div><strong>Date:</strong> ${formatDate(order.createdAt)}</div>
+        <div><strong>Status:</strong> ${order.status}</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;color:#888;font-weight:700;margin-bottom:4px;">Billed &amp; Shipped To</div>
+        <div style="font-weight:700;font-size:14px;">${order.customerName}</div>
+        <div class="muted">
+          Phone: ${order.customerPhone}<br/>
+          ${order.deliveryAddress}${order.city ? `, ${order.city}` : ''}${order.postalCode ? ` - ${order.postalCode}` : ''}
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Item Description</th>
+          <th style="text-align:center;width:60px;">Qty</th>
+          <th style="text-align:right;width:110px;">Unit Price</th>
+          <th style="text-align:right;width:110px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>${itemsRows}</tbody>
+    </table>
+
+    <div class="totals">
+      <div class="totals-row"><span>Subtotal:</span><span>${formatPrice(order.subtotal, currencySymbol)}</span></div>
+      <div class="totals-row"><span>Delivery Charge:</span><span>${order.shippingCharge === 0 ? 'FREE' : formatPrice(order.shippingCharge, currencySymbol)}</span></div>
+      <div class="totals-row grand"><span>Total Amount:</span><span>${formatPrice(order.total, currencySymbol)}</span></div>
+    </div>
+
+    <div class="footer">
+      Thank you for shopping with ${brandName}. For any support, reach us on ${phone || email}.
+    </div>
+  </div>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', 'width=860,height=900');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    }
   };
 
   const columns = [
@@ -283,11 +406,13 @@ export default function AdminOrdersPage() {
 
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={handlePrint}
-                    title="Print Summary / Invoice"
-                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+                    type="button"
+                    onClick={() => setInvoiceOrder(selectedOrder)}
+                    title="View & Print Invoice"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
                   >
-                    <Printer size={16} />
+                    <Printer size={14} />
+                    <span>Invoice</span>
                   </button>
                   <button
                     onClick={() => setSelectedOrder(null)}
@@ -448,7 +573,7 @@ export default function AdminOrdersPage() {
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div className="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
@@ -457,19 +582,149 @@ export default function AdminOrdersPage() {
                   Close
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleSaveOrderChanges}
-                  disabled={savingOrder}
-                  className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-700/20 flex items-center gap-2 disabled:opacity-50"
-                >
-                  {savingOrder ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : (
-                    <Save size={14} />
-                  )}
-                  <span>Save Order Updates</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInvoiceOrder(selectedOrder)}
+                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
+                  >
+                    <FileText size={14} />
+                    <span>Generate Invoice</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveOrderChanges}
+                    disabled={savingOrder}
+                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-700/20 flex items-center gap-2 disabled:opacity-50"
+                  >
+                    {savingOrder ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Save size={14} />
+                    )}
+                    <span>Save Updates</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Portal>
+      )}
+
+      {/* Printable Invoice Modal */}
+      {invoiceOrder && (
+        <Portal>
+          <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+              <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">
+                    Invoice Preview &mdash; INV-{invoiceOrder.orderNumber}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">Ready to print or save as PDF</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handlePrintInvoice(invoiceOrder)}
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Printer size={14} />
+                    <span>Print / Save PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInvoiceOrder(null)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 text-xs text-slate-700">
+                <div className="flex flex-wrap justify-between gap-4 border-b-2 border-[#B01453] pb-4">
+                  <div>
+                    <h2 className="font-serif-luxury text-2xl font-bold text-[#B01453]">
+                      {storeSettings?.businessName || 'Adaa Boutique'}
+                    </h2>
+                    {storeSettings?.address && (
+                      <p className="text-slate-500 mt-1">{storeSettings.address}</p>
+                    )}
+                    <p className="text-slate-500">
+                      {storeSettings?.primaryPhone || ''} {storeSettings?.businessEmail ? `• ${storeSettings.businessEmail}` : ''}
+                    </p>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="font-extrabold uppercase tracking-wider text-slate-900">Order Invoice</p>
+                    <p className="mt-1"><strong>Invoice:</strong> INV-{invoiceOrder.orderNumber}</p>
+                    <p><strong>Order ID:</strong> {invoiceOrder.orderNumber}</p>
+                    <p><strong>Date:</strong> {formatDate(invoiceOrder.createdAt)}</p>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Billed &amp; Shipped To
+                  </p>
+                  <p className="font-bold text-slate-900 text-sm">{invoiceOrder.customerName}</p>
+                  <p className="text-slate-600 mt-0.5">Phone: {invoiceOrder.customerPhone}</p>
+                  <p className="text-slate-600">
+                    {invoiceOrder.deliveryAddress}
+                    {invoiceOrder.city ? `, ${invoiceOrder.city}` : ''}
+                    {invoiceOrder.postalCode ? ` - ${invoiceOrder.postalCode}` : ''}
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b-2 border-slate-200 text-[11px] uppercase text-slate-500">
+                        <th className="py-2 pr-2">#</th>
+                        <th className="py-2 pr-2">Item</th>
+                        <th className="py-2 px-2 text-center">Qty</th>
+                        <th className="py-2 px-2 text-right">Rate</th>
+                        <th className="py-2 pl-2 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(invoiceOrder.items || []).map((item, idx) => (
+                        <tr key={item.id}>
+                          <td className="py-2.5 pr-2 text-slate-500">{idx + 1}</td>
+                          <td className="py-2.5 pr-2">
+                            <p className="font-bold text-slate-900">{item.productName}</p>
+                            <p className="text-[11px] text-slate-500">
+                              {item.colour} &bull; Size {item.size} {item.sku ? `• ${item.sku}` : ''}
+                            </p>
+                          </td>
+                          <td className="py-2.5 px-2 text-center font-semibold">{item.quantity}</td>
+                          <td className="py-2.5 px-2 text-right">{formatPrice(item.unitPrice, currencySymbol)}</td>
+                          <td className="py-2.5 pl-2 text-right font-bold text-slate-900">
+                            {formatPrice(item.totalPrice, currencySymbol)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="border-t border-slate-200 pt-4 max-w-xs ml-auto space-y-1.5">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Subtotal:</span>
+                    <span className="font-bold text-slate-900">{formatPrice(invoiceOrder.subtotal, currencySymbol)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Delivery Charge:</span>
+                    <span className="font-bold text-slate-900">
+                      {invoiceOrder.shippingCharge === 0 ? 'FREE' : formatPrice(invoiceOrder.shippingCharge, currencySymbol)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-base font-black text-[#B01453] border-t-2 border-slate-900 pt-2">
+                    <span>Total:</span>
+                    <span>{formatPrice(invoiceOrder.total, currencySymbol)}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

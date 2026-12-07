@@ -24,6 +24,7 @@ import {
 export default function AdminSidebar({
   userRole = 'ADMIN',
   categoryCount = 0,
+  initialStoreBrand = { name: 'Adaa Boutique', logo: '/images/adaa-boutique-logo.jpg' },
   isOpenMobile = false,
   onCloseMobile = null,
 }) {
@@ -31,7 +32,7 @@ export default function AdminSidebar({
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mastersOpen, setMastersOpen] = useState(true);
-  const [storeBrand, setStoreBrand] = useState({ name: 'AR FASHION', logo: '/images/ar-fashion-logo.jpg' });
+  const [storeBrand, setStoreBrand] = useState(initialStoreBrand);
 
   useEffect(() => {
     const saved = localStorage.getItem('ar_admin_sidebar_collapsed');
@@ -39,25 +40,11 @@ export default function AdminSidebar({
       setCollapsed(saved === 'true');
     }
 
-    async function loadBrand() {
-      try {
-        const res = await fetch('/api/settings');
-        const data = await res.json();
-        if (data?.settings?.businessName) {
-          setStoreBrand({
-            name: data.settings.businessName,
-            logo: data.settings.storeLogo || '/images/ar-fashion-logo.jpg'
-          });
-        }
-      } catch (e) {}
-    }
-    loadBrand();
-
     const handleUpdate = (e) => {
       if (e?.detail?.businessName) {
         setStoreBrand({
           name: e.detail.businessName,
-          logo: e.detail.storeLogo || '/images/ar-fashion-logo.jpg'
+          logo: e.detail.storeLogo || '/images/adaa-boutique-logo.jpg'
         });
       }
     };

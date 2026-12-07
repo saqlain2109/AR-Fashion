@@ -12,16 +12,16 @@ export async function GET() {
       content = await prisma.websiteContent.create({
         data: {
           id: 'default',
-          heroHeading: 'Elegance Reimagined for Every Celebration',
-          heroSubheading: 'Explore premium handcrafted Panjabis, Banarasi Silks, Contemporary Kurtis and Casual Essentials made with supreme perfection.',
+          heroHeading: 'Crafted to drape with effortless grace',
+          heroSubheading: 'From handwoven Banarasi silks and embroidered kurtis to tailored festive ensembles, discover silhouettes made for celebrations and everyday elegance.',
           heroImage: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=80',
           heroPrimaryBtnText: 'Explore Collection',
           heroPrimaryBtnLink: '/shop',
-          heroSecondaryBtnText: 'View Festive Panjabis',
-          heroSecondaryBtnLink: '/shop?category=mens-panjabi-kurta',
-          announcementBar: '✨ Eid & Wedding Festive Collection 2026 is LIVE! Fast WhatsApp Order & Home Delivery.',
-          brandStoryTitle: 'Preserving Heritage, Crafting Contemporary Luxury',
-          brandStoryText: 'AR Fashion House was born out of a profound admiration for Bengal rich handloom traditions combined with modern tailored precision.',
+          heroSecondaryBtnText: 'Browse Categories',
+          heroSecondaryBtnLink: '#categories',
+          announcementBar: 'Handcrafted Sarees, Kurtis & Festive Wear • Direct WhatsApp Ordering',
+          brandStoryTitle: 'Rooted in heritage weaves, tailored for today',
+          brandStoryText: 'At Adaa Boutique, every silhouette is thoughtfully selected for breathable natural fabrics, balanced drape, and enduring hand-finishing.',
           brandStoryImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
         },
       });

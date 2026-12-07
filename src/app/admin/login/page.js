@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, ShieldCheck, ArrowRight, Loader2, AlertCircle, Eye, EyeOff, Crown } from 'lucide-react';
+import { Lock, Mail, ShieldCheck, ArrowRight, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { DEFAULT_BRAND_NAME, DEFAULT_LOGO_PATH } from '@/lib/seo';
+import BrandWordmark from '@/components/ui/BrandWordmark';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -28,7 +30,6 @@ export default function AdminLoginPage() {
         throw new Error(data.error || 'Authentication failed. Please check your credentials.');
       }
 
-      // Successful login
       if (data.token && typeof window !== 'undefined') {
         localStorage.setItem('ar_admin_token', data.token);
       }
@@ -43,34 +44,29 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060608] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Subtle royal gold ambient lighting */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-amber-600/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative w-full max-w-md bg-[#0E0E14] border border-amber-500/30 rounded-3xl p-7 sm:p-8 shadow-2xl shadow-black text-stone-100">
+    <div className="min-h-screen bg-[#FCF9F7] flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="relative w-full max-w-md bg-white border border-[#EDE2E5] rounded-3xl p-7 sm:p-9 shadow-xl shadow-[#24141B]/5 text-[#22161A]">
         {/* Brand Crest */}
         <div className="text-center mb-8">
-          <div className="w-20 h-20 mx-auto rounded-2xl overflow-hidden border border-amber-500/30 bg-black flex items-center justify-center shadow-lg shadow-amber-500/10 mb-3">
+          <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border border-[#E9DCC7] bg-white flex items-center justify-center shadow-sm mb-3">
             <img
-              src="/images/ar-fashion-logo.jpg"
-              alt="AR Fashion House"
-              className="w-full h-full object-contain"
+              src={DEFAULT_LOGO_PATH}
+              alt={DEFAULT_BRAND_NAME}
+              className="w-full h-full object-cover"
             />
           </div>
-          <h1 className="font-royal-title text-xl sm:text-2xl font-black tracking-[0.14em] uppercase gold-gradient-text">
-            AR FASHION HOUSE
-          </h1>
-          <p className="text-[11px] text-amber-300/80 mt-1 uppercase tracking-widest font-semibold flex items-center justify-center gap-1.5">
-            <Crown size={12} className="text-amber-400" />
-            <span>Authorized Admin Portal</span>
+          <div className="mb-1 flex justify-center">
+            <BrandWordmark name={DEFAULT_BRAND_NAME} size="lg" />
+          </div>
+          <p className="text-[11px] text-[#9F723B] mt-1.5 uppercase tracking-[0.2em] font-semibold">
+            Store Management Portal
           </p>
         </div>
 
         {/* Error notification */}
         {error && (
-          <div className="mb-6 p-3.5 bg-rose-950/70 border border-rose-800 text-rose-300 text-xs font-semibold rounded-xl flex items-center gap-2.5 animate-shake">
-            <AlertCircle size={16} className="shrink-0 text-rose-400" />
+          <div className="mb-6 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-xl flex items-center gap-2.5">
+            <AlertCircle size={16} className="shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
         )}
@@ -78,9 +74,9 @@ export default function AdminLoginPage() {
         {/* Login Form */}
         <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-300">Administrator Email</label>
+            <label className="text-xs font-semibold text-[#3A2B30]">Administrator Email</label>
             <div className="relative">
-              <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400/70" />
+              <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A797F]" />
               <input
                 type="email"
                 name="ar_admin_email"
@@ -89,15 +85,15 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter administrator email"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#14141C] border border-white/10 rounded-xl text-sm text-white placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#FCF9F7] border border-[#DFCFD4] rounded-xl text-sm text-[#22161A] placeholder:text-[#A8959C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B01453]/30 focus:border-[#B01453] transition-all"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-300">Password</label>
+            <label className="text-xs font-semibold text-[#3A2B30]">Password</label>
             <div className="relative">
-              <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400/70" />
+              <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A797F]" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="ar_admin_pass"
@@ -106,12 +102,12 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full pl-10 pr-11 py-2.5 bg-[#14141C] border border-white/10 rounded-xl text-sm text-white placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all"
+                className="w-full pl-10 pr-11 py-2.5 bg-[#FCF9F7] border border-[#DFCFD4] rounded-xl text-sm text-[#22161A] placeholder:text-[#A8959C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B01453]/30 focus:border-[#B01453] transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-amber-300 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#8A797F] hover:text-[#B01453] transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -122,7 +118,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 gold-gradient-btn text-black font-black rounded-xl text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 uppercase tracking-wider cursor-pointer"
+            className="w-full py-3.5 px-4 btn-berry font-bold rounded-full text-xs sm:text-sm transition-all flex items-center justify-center gap-2 mt-4 disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <Loader2 size={18} className="animate-spin" />
@@ -135,11 +131,10 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        {/* Security Notice (No hardcoded or exposed credentials) */}
-        <div className="mt-7 pt-5 border-t border-white/5 text-center">
-          <p className="text-[11px] text-stone-500 flex items-center justify-center gap-1.5">
-            <ShieldCheck size={14} className="text-amber-400 shrink-0" />
-            <span>Protected Administrator Access Only. Unauthorized login attempts are restricted.</span>
+        <div className="mt-7 pt-5 border-t border-[#F3EAED] text-center">
+          <p className="text-[11px] text-[#8A797F] flex items-center justify-center gap-1.5">
+            <ShieldCheck size={14} className="text-[#9F723B] shrink-0" />
+            <span>Authorized administrator access only.</span>
           </p>
         </div>
       </div>

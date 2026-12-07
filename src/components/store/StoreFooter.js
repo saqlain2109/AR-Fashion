@@ -1,79 +1,77 @@
 import Link from 'next/link';
-import { Phone, Mail, MapPin, ShieldCheck, Heart, Sparkles, MessageCircle, Crown } from 'lucide-react';
+import { Phone, Mail, MapPin, ShieldCheck, MessageCircle } from 'lucide-react';
+import { DEFAULT_BRAND_NAME, DEFAULT_LOGO_PATH } from '@/lib/seo';
+import BrandWordmark from '@/components/ui/BrandWordmark';
 
 export default function StoreFooter({ settings = null }) {
-  const businessName = settings?.businessName || 'AR Fashion House';
+  const businessName = settings?.businessName || DEFAULT_BRAND_NAME;
   const primaryPhone = settings?.primaryPhone || '+917304396709';
-  const secondaryPhone = settings?.secondaryPhone || '+918080010107';
-  const email = settings?.businessEmail || 'contact@arfashionhouse.com';
+  const secondaryPhone = settings?.secondaryPhone || '';
+  const email = settings?.businessEmail || 'contact@adaaboutique.in';
   const address = settings?.address;
-  const storeLogo = settings?.storeLogo || '/images/ar-fashion-logo.jpg';
-  const facebookUrl = settings?.facebookUrl;
-  const instagramUrl = settings?.instagramUrl;
-  const whatsappUrl = settings?.whatsappUrl;
+  const storeLogo = settings?.storeLogo || DEFAULT_LOGO_PATH;
 
   const cleanPrimary = primaryPhone.replace(/[^0-9]/g, '');
   const cleanSecondary = secondaryPhone ? secondaryPhone.replace(/[^0-9]/g, '') : null;
 
   return (
-    <footer className="bg-[#040406] text-stone-400 text-xs border-t border-amber-500/20">
-      {/* Upper Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        {/* Brand Col */}
+    <footer className="bg-[#24141B] text-[#D8C9CE] text-xs border-t border-[#3A232D]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        {/* Brand Column */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <img
-              src={storeLogo}
-              alt={businessName}
-              className="h-14 w-auto object-contain rounded-lg drop-shadow-[0_2px_10px_rgba(212,175,55,0.3)]"
-            />
+            <div className="h-12 w-12 rounded-full overflow-hidden border border-[#C9A476]/50 bg-white shrink-0">
+              <img
+                src={storeLogo}
+                alt={businessName}
+                className="w-full h-full object-cover"
+              />
+            </div>
             <div>
-              <span className="font-royal-title font-black text-white text-base block tracking-[0.14em] uppercase gold-gradient-text">
-                {businessName}
-              </span>
-              <span className="font-royal-script text-sm text-amber-300/90 tracking-wide block -mt-0.5">
-                Your Style Our Passion
+              <BrandWordmark name={businessName} dark={true} size="md" />
+              <span className="text-[9px] uppercase tracking-[0.2em] text-[#C9A476] font-semibold block mt-1">
+                Ethnic &amp; Contemporary Wear
               </span>
             </div>
           </div>
-          <p className="text-xs text-stone-400 leading-relaxed font-normal">
-            Handcrafted traditional & contemporary ethnic luxury clothing tailored with pure fabrics and intricate zari masterworks.
+          <p className="text-xs text-[#C7B4BC] leading-relaxed">
+            Curated handloom sarees, embroidered kurtis, and tailored festive ensembles crafted for comfort, grace, and lasting quality.
           </p>
-          <div className="pt-2 text-[11px] text-amber-400 font-semibold flex items-center gap-1.5">
-            <Crown size={14} className="text-amber-400" />
-            <span>100% Authentic Handloom & Master Embroidery</span>
+          <div className="pt-1 text-[11px] text-[#E9DCC7] font-medium flex items-center gap-1.5">
+            <ShieldCheck size={14} className="text-[#C9A476]" />
+            <span>Quality-checked fabrics &amp; fine finishing</span>
           </div>
         </div>
 
         {/* Quick Links */}
         <div className="space-y-3">
-          <h4 className="font-royal-title text-amber-200 font-bold text-xs tracking-widest uppercase">
-            Quick Navigation
+          <h4 className="font-serif-luxury text-white font-bold text-base tracking-wide">
+            Explore
           </h4>
-          <ul className="space-y-2 text-xs font-medium">
+          <ul className="space-y-2 text-xs">
             <li>
-              <Link href="/" className="hover:text-amber-300 transition-colors">
+              <Link href="/" className="hover:text-[#F4A6C5] transition-colors">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/shop" className="hover:text-amber-300 transition-colors">
+              <Link href="/shop" className="hover:text-[#F4A6C5] transition-colors">
                 Complete Catalog
               </Link>
             </li>
             <li>
-              <Link href="/shop?filter=featured" className="hover:text-amber-300 transition-colors">
-                Featured Highlights
+              <Link href="/shop?filter=featured" className="hover:text-[#F4A6C5] transition-colors">
+                Featured Pieces
               </Link>
             </li>
             <li>
-              <Link href="/shop?filter=new" className="hover:text-amber-300 transition-colors">
-                New Arrivals 2026
+              <Link href="/shop?filter=new" className="hover:text-[#F4A6C5] transition-colors">
+                New Arrivals
               </Link>
             </li>
             <li>
-              <Link href="/#about" className="hover:text-amber-300 transition-colors">
-                Brand Heritage & Atelier
+              <Link href="/#about" className="hover:text-[#F4A6C5] transition-colors">
+                Our Story
               </Link>
             </li>
           </ul>
@@ -81,96 +79,90 @@ export default function StoreFooter({ settings = null }) {
 
         {/* Store Policies */}
         <div className="space-y-3">
-          <h4 className="font-royal-title text-amber-200 font-bold text-xs tracking-widest uppercase">
-            Store Policies
+          <h4 className="font-serif-luxury text-white font-bold text-base tracking-wide">
+            Customer Care
           </h4>
-          <ul className="space-y-2 text-xs font-medium">
+          <ul className="space-y-2 text-xs">
             <li>
-              <Link href="/policies/shipping-policy" className="hover:text-amber-300 transition-colors">
-                Shipping & Express Delivery
+              <Link href="/policies/shipping-policy" className="hover:text-[#F4A6C5] transition-colors">
+                Shipping &amp; Delivery
               </Link>
             </li>
             <li>
-              <Link href="/policies/return-policy" className="hover:text-amber-300 transition-colors">
-                Return & Size Exchange
+              <Link href="/policies/return-policy" className="hover:text-[#F4A6C5] transition-colors">
+                Returns &amp; Size Exchange
               </Link>
             </li>
             <li>
-              <Link href="/policies/privacy-policy" className="hover:text-amber-300 transition-colors">
+              <Link href="/policies/privacy-policy" className="hover:text-[#F4A6C5] transition-colors">
                 Privacy Policy
               </Link>
             </li>
             <li>
-              <Link href="/policies/terms-conditions" className="hover:text-amber-300 transition-colors">
-                Terms and Conditions
+              <Link href="/policies/terms-conditions" className="hover:text-[#F4A6C5] transition-colors">
+                Terms &amp; Conditions
               </Link>
             </li>
           </ul>
         </div>
 
-        {/* Contact info & WhatsApp order */}
+        {/* Contact & WhatsApp */}
         <div className="space-y-3">
-          <h4 className="font-royal-title text-amber-200 font-bold text-xs tracking-widest uppercase">
-            Contact & WhatsApp
+          <h4 className="font-serif-luxury text-white font-bold text-base tracking-wide">
+            Boutique Concierge
           </h4>
           <div className="space-y-3 text-xs">
-            {/* Primary Phone / WhatsApp */}
             <div className="flex items-start gap-2.5">
-              <Phone size={14} className="text-emerald-400 shrink-0 mt-0.5" />
+              <Phone size={14} className="text-[#C9A476] shrink-0 mt-0.5" />
               <div>
                 <a
                   href={`https://wa.me/${cleanPrimary}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block text-stone-100 font-mono font-bold hover:text-amber-300 transition-colors"
+                  className="block text-white font-mono font-semibold hover:text-[#F4A6C5] transition-colors"
                 >
                   {primaryPhone}
                 </a>
-                <span className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+                <span className="text-[10px] text-[#C9A476] font-medium flex items-center gap-1 mt-0.5">
                   <MessageCircle size={10} />
-                  <span>Primary WhatsApp Concierge</span>
+                  <span>WhatsApp Order &amp; Styling Support</span>
                 </span>
               </div>
             </div>
 
-            {/* Secondary Phone if available */}
             {cleanSecondary && (
               <div className="flex items-start gap-2.5">
-                <Phone size={14} className="text-amber-400 shrink-0 mt-0.5" />
+                <Phone size={14} className="text-[#C9A476] shrink-0 mt-0.5" />
                 <div>
                   <a
                     href={`https://wa.me/${cleanSecondary}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-stone-300 font-mono font-bold hover:text-amber-300 transition-colors"
+                    className="block text-[#E5D7DC] font-mono font-semibold hover:text-[#F4A6C5] transition-colors"
                   >
                     {secondaryPhone}
                   </a>
-                  <span className="text-[10px] text-amber-400/80 font-medium">
-                    Secondary Support Line
-                  </span>
+                  <span className="text-[10px] text-[#B8A8AE]">Secondary Helpline</span>
                 </div>
               </div>
             )}
 
-            {/* Email */}
             {email && (
               <div className="flex items-center gap-2.5">
-                <Mail size={14} className="text-amber-400 shrink-0" />
+                <Mail size={14} className="text-[#C9A476] shrink-0" />
                 <a
                   href={`mailto:${email}`}
-                  className="text-stone-300 hover:text-amber-300 transition-colors truncate"
+                  className="text-[#E5D7DC] hover:text-[#F4A6C5] transition-colors truncate"
                 >
                   {email}
                 </a>
               </div>
             )}
 
-            {/* Address */}
             {address && (
               <div className="flex items-start gap-2.5">
-                <MapPin size={14} className="text-amber-400 shrink-0 mt-0.5" />
-                <span className="text-stone-400 leading-snug">{address}</span>
+                <MapPin size={14} className="text-[#C9A476] shrink-0 mt-0.5" />
+                <span className="text-[#C7B4BC] leading-snug">{address}</span>
               </div>
             )}
           </div>
@@ -178,15 +170,10 @@ export default function StoreFooter({ settings = null }) {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-white/5 py-6 bg-black/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-500">
-          <div className="flex items-center gap-2">
-            <Crown size={12} className="text-amber-400" />
-            <span>&copy; {new Date().getFullYear()} {businessName}. All rights reserved.</span>
-          </div>
-          <div className="font-royal-script text-amber-300/80 text-sm">
-            Your Style Our Passion
-          </div>
+      <div className="border-t border-white/10 py-5 bg-[#1B0E14]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#A8959C]">
+          <span>&copy; {new Date().getFullYear()} {businessName}. All rights reserved.</span>
+          <span>Handcrafted Ethnic &amp; Contemporary Apparel</span>
         </div>
       </div>
     </footer>

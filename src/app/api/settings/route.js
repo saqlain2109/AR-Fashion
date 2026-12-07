@@ -12,10 +12,11 @@ export async function GET() {
       settings = await prisma.storeSettings.create({
         data: {
           id: 'default',
-          businessName: 'AR Fashion House',
+          businessName: 'Adaa Boutique',
+          storeLogo: '/images/adaa-boutique-logo.jpg',
           primaryPhone: '+917304396709',
           secondaryPhone: '+918080010107',
-          businessEmail: 'contact@arfashionhouse.com',
+          businessEmail: 'contact@adaaboutique.in',
           shippingCharge: 100,
           freeShippingThreshold: 2000,
           currency: 'INR',

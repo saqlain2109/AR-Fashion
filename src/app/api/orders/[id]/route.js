@@ -4,9 +4,12 @@ import { getAuthUser } from '@/lib/auth';
 
 export async function GET(req, { params }) {
   try {
+    const authUser = getAuthUser(req);
+    if (!authUser) {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
+
     const { id } = params;
-    const { searchParams } = new URL(req.url);
-    const isAdmin = searchParams.get('admin') === 'true';
 
     // Allow lookup by ID or orderNumber
     const order = await prisma.order.findFirst({

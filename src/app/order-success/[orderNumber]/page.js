@@ -7,10 +7,7 @@ import {
   CheckCircle,
   ShoppingBag,
   MessageSquare,
-  Truck,
   ArrowRight,
-  Phone,
-  Crown,
 } from 'lucide-react';
 import { formatPrice, formatDate } from '@/lib/utils';
 
@@ -34,44 +31,41 @@ export default async function OrderSuccessPage({ params, searchParams }) {
   }
 
   const currencySymbol = settings?.currencySymbol || '₹';
-  const cleanPhone = (settings?.primaryPhone || '+917304396709').replace(/[^0-9]/g, '');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070709] text-stone-100 overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] overflow-x-hidden">
       <StoreHeader settings={settings} />
 
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="bg-[#0E0E14] rounded-3xl border border-amber-500/20 p-8 sm:p-10 shadow-2xl space-y-8 text-center">
-          {/* Success Checkmark */}
-          <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/10">
-            <Crown size={32} />
+        <div className="bg-white rounded-3xl border border-[#EDE2E5] p-8 sm:p-10 shadow-sm space-y-8 text-center">
+          <div className="w-16 h-16 rounded-full bg-[#FDF2F6] text-[#B01453] border border-[#F9CEE0] flex items-center justify-center mx-auto">
+            <CheckCircle size={32} />
           </div>
 
           <div>
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-widest bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30 inline-flex items-center gap-1.5">
-              <span>Order Recorded in Atelier</span>
+            <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-widest bg-[#FBF8F3] px-3 py-1 rounded-full border border-[#E9DCC7] inline-block">
+              Order Recorded
             </span>
-            <h1 className="font-royal-title text-2xl sm:text-3xl font-black text-white tracking-tight mt-3">
-              Thank You for Your Order!
+            <h1 className="font-serif-luxury text-3xl font-semibold text-[#22161A] tracking-tight mt-3">
+              Thank You for Your Order
             </h1>
-            <p className="text-xs sm:text-sm text-stone-400 mt-1">
-              Your royal order tracking number is{' '}
-              <strong className="text-amber-400 font-mono text-sm">{order.orderNumber}</strong>
+            <p className="text-xs sm:text-sm text-[#5C4D52] mt-1">
+              Your order reference is{' '}
+              <strong className="text-[#B01453] font-mono text-sm">{order.orderNumber}</strong>
             </p>
           </div>
 
-          {/* WhatsApp Direct Action Banner */}
-          <div className="bg-[#102418] border border-emerald-500/30 rounded-2xl p-6 space-y-3 text-left">
+          <div className="bg-[#FBF8F3] border border-[#E9DCC7] rounded-2xl p-6 space-y-3 text-left">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0">
                 <MessageSquare size={20} />
               </div>
               <div className="flex-1">
-                <h3 className="font-extrabold text-white text-sm">
-                  Connect on WhatsApp to Dispatch Your Order
+                <h3 className="font-bold text-[#22161A] text-sm">
+                  Confirm Dispatch on WhatsApp
                 </h3>
-                <p className="text-xs text-stone-300 mt-0.5">
-                  Click the button below to send your pre-formatted order summary to our boutique concierge.
+                <p className="text-xs text-[#5C4D52] mt-0.5">
+                  Send your order summary directly to our boutique team for quick confirmation.
                 </p>
               </div>
             </div>
@@ -81,7 +75,7 @@ export default async function OrderSuccessPage({ params, searchParams }) {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.99] uppercase tracking-wider"
+                className="w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs rounded-full flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Send Order Summary on WhatsApp</span>
                 <ArrowRight size={15} />
@@ -89,42 +83,40 @@ export default async function OrderSuccessPage({ params, searchParams }) {
             )}
           </div>
 
-          {/* Order Snapshot */}
-          <div className="bg-[#121218] rounded-2xl p-5 border border-white/5 text-left text-xs space-y-3">
-            <h4 className="font-royal-title font-bold text-stone-200 uppercase tracking-wider text-[11px] border-b border-white/5 pb-2">
+          <div className="bg-[#FCF9F7] rounded-2xl p-5 border border-[#EDE2E5] text-left text-xs space-y-3">
+            <h4 className="font-bold text-[#8A797F] uppercase tracking-wider text-[11px] border-b border-[#EDE2E5] pb-2">
               Order Details
             </h4>
-            <div className="grid grid-cols-2 gap-2 text-stone-400">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#5C4D52]">
               <div>
                 <span>Recipient:</span>{' '}
-                <strong className="text-stone-200">{order.customerName}</strong>
+                <strong className="text-[#22161A]">{order.customerName}</strong>
               </div>
               <div>
                 <span>Phone:</span>{' '}
-                <strong className="text-stone-200">{order.customerPhone}</strong>
+                <strong className="text-[#22161A]">{order.customerPhone}</strong>
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <span>Address:</span>{' '}
-                <strong className="text-stone-200">{order.deliveryAddress}</strong>
+                <strong className="text-[#22161A]">{order.deliveryAddress}</strong>
               </div>
               <div>
                 <span>Date:</span>{' '}
-                <strong className="text-stone-200">{formatDate(order.createdAt)}</strong>
+                <strong className="text-[#22161A]">{formatDate(order.createdAt)}</strong>
               </div>
               <div>
                 <span>Total Amount:</span>{' '}
-                <strong className="text-amber-400 font-bold text-sm">
-                  {formatPrice(order.totalAmount, currencySymbol)}
+                <strong className="text-[#B01453] font-bold text-sm">
+                  {formatPrice(order.total ?? 0, currencySymbol)}
                 </strong>
               </div>
             </div>
           </div>
 
-          {/* Return to shop */}
           <div className="pt-2">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-6 py-3 gold-gradient-btn text-black font-black text-xs rounded-xl shadow-md uppercase tracking-wider transition-colors"
+              className="inline-flex items-center gap-2 px-7 py-3 btn-berry font-bold text-xs rounded-full"
             >
               <ShoppingBag size={15} />
               <span>Continue Shopping</span>
