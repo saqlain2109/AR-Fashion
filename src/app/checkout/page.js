@@ -36,7 +36,8 @@ export default function CheckoutPage() {
     postalCode.trim() === '400612';
 
   const freeThreshold = settings?.freeShippingThreshold ?? 2000;
-  const isFreeByThreshold = subtotal >= freeThreshold;
+  const hasFreeThreshold = freeThreshold !== null && freeThreshold !== undefined && Number(freeThreshold) > 0;
+  const isFreeByThreshold = hasFreeThreshold && subtotal >= Number(freeThreshold);
   const isFreeShipping = isMumbra || isFreeByThreshold;
   const shippingCharge = isFreeShipping ? 0 : (settings?.shippingCharge ?? 100);
   const grandTotal = subtotal + shippingCharge;
@@ -219,7 +220,9 @@ export default function CheckoutPage() {
                       >
                         <div className="font-bold text-xs">Outside Mumbra</div>
                         <div className="text-[11px] opacity-80 mt-0.5">
-                          Standard ({formatPrice(settings?.shippingCharge ?? 100, currencySymbol)}) / Free over {formatPrice(freeThreshold, currencySymbol)}
+                          {hasFreeThreshold
+                            ? `${formatPrice(settings?.shippingCharge ?? 100, currencySymbol)} / Free over ${formatPrice(freeThreshold, currencySymbol)}`
+                            : `Standard Fee: ${formatPrice(settings?.shippingCharge ?? 100, currencySymbol)}`}
                         </div>
                       </button>
                     </div>

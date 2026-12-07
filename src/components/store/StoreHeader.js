@@ -114,8 +114,8 @@ export default function StoreHeader({ settings = null, content = null, categorie
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EDE2E5]">
       {/* 1. Compact Top Announcement Strip */}
       {showAnnouncement && (
-        <div className="bg-[#24141B] text-[#F7EDE2] text-[11px] font-medium py-1.5 px-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="bg-[#24141B] text-[#F7EDE2] text-[11px] font-medium py-1.5 px-4 sm:px-6 lg:px-10">
+          <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
             <div className="flex items-center gap-2 truncate">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C9A476] shrink-0" />
               <span className="truncate tracking-wide">{announcement}</span>
@@ -137,7 +137,7 @@ export default function StoreHeader({ settings = null, content = null, categorie
       )}
 
       {/* 2. Main Boutique Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[72px] sm:h-[78px] flex items-center justify-between gap-3">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 h-[70px] sm:h-[74px] flex items-center justify-between gap-4 lg:gap-6">
         {/* Left: Mobile Menu Toggle + Brand Logo */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <button
@@ -240,9 +240,25 @@ export default function StoreHeader({ settings = null, content = null, categorie
           </Link>
         </nav>
 
-        {/* Right: Search, WhatsApp & Shopping Bag */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="relative">
+        {/* Right: Integrated Desktop Search + Mobile Search + WhatsApp & Shopping Bag */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 lg:flex-1 lg:justify-end">
+          {/* Always-visible sleek search bar on desktop (eliminates empty navbar gap) */}
+          <form
+            onSubmit={handleSearchSubmit}
+            className="hidden lg:flex items-center relative flex-1 max-w-xs xl:max-w-sm"
+          >
+            <Search size={14} className="absolute left-3.5 text-[#8A797F] pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search sarees, kurtis, festive wear..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 text-xs bg-[#FCF9F7] border border-[#E5D7DC] rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B01453]/25 focus:border-[#B01453] text-[#22161A] placeholder-[#8A797F] transition-all"
+            />
+          </form>
+
+          {/* Mobile Search Toggle */}
+          <div className="relative lg:hidden">
             {searchOpen ? (
               <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5 animate-fade-in">
                 <input
@@ -251,7 +267,7 @@ export default function StoreHeader({ settings = null, content = null, categorie
                   placeholder="Search sarees, kurtis..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-32 sm:w-56 px-3 py-1.5 text-xs bg-[#FCF9F7] border border-[#DFCFD4] rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B01453]/30 focus:border-[#B01453] text-[#22161A] placeholder-[#8A797F]"
+                  className="w-32 sm:w-48 px-3 py-1.5 text-xs bg-[#FCF9F7] border border-[#DFCFD4] rounded-full focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B01453]/30 focus:border-[#B01453] text-[#22161A] placeholder-[#8A797F]"
                 />
                 <button
                   type="button"

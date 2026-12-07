@@ -372,7 +372,7 @@ export default function AdminSettingsPage() {
 
             <div className="space-y-1">
               <label className="font-bold text-slate-700">
-                Standard Delivery Fee ({settings?.currencySymbol || '₹'})
+                Outside Mumbra Delivery Fee ({settings?.currencySymbol || '₹'})
               </label>
               <input
                 type="number"
@@ -381,11 +381,12 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setSettings({ ...settings, shippingCharge: parseFloat(e.target.value) || 0 })}
                 className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold"
               />
+              <p className="text-[10px] text-slate-400">Mumbra local orders are always FREE.</p>
             </div>
 
             <div className="space-y-1">
               <label className="font-bold text-slate-700">
-                Free Shipping Threshold ({settings?.currencySymbol || '₹'})
+                Free Delivery Above ({settings?.currencySymbol || '₹'})
               </label>
               <input
                 type="number"
@@ -396,6 +397,7 @@ export default function AdminSettingsPage() {
                 }
                 className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-bold"
               />
+              <p className="text-[10px] text-slate-400">Set 0 to always charge Outside Mumbra fee.</p>
             </div>
           </div>
         </div>

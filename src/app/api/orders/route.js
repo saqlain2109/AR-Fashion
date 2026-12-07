@@ -141,10 +141,11 @@ export async function POST(req) {
         });
       }
 
-      // Calculate shipping (Free for Mumbra local orders or orders meeting freeThreshold)
+      // Calculate shipping (Free for Mumbra local orders or orders meeting positive freeThreshold)
       const freeThreshold = settings?.freeShippingThreshold ?? 2000;
       const baseShipping = settings?.shippingCharge ?? 100;
-      const shippingCharge = isMumbraOrder || subtotal >= freeThreshold ? 0 : baseShipping;
+      const hasFreeThreshold = freeThreshold !== null && freeThreshold !== undefined && Number(freeThreshold) > 0;
+      const shippingCharge = isMumbraOrder || (hasFreeThreshold && subtotal >= Number(freeThreshold)) ? 0 : baseShipping;
       const total = subtotal + shippingCharge;
 
       // Unique Order Number

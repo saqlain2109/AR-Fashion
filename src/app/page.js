@@ -9,6 +9,7 @@ import {
   PackageCheck,
   MessageSquare,
   CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { getSiteUrl, DEFAULT_BRAND_NAME, DEFAULT_LOGO_PATH } from '@/lib/seo';
@@ -97,6 +98,8 @@ export default async function HomePage() {
   const currencySymbol = settings?.currencySymbol || '₹';
   const siteUrl = getSiteUrl();
 
+  const heroSideCats = categories.filter((c) => c.image).slice(0, 2);
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ClothingStore',
@@ -108,6 +111,14 @@ export default async function HomePage() {
     priceRange: '₹₹',
   };
 
+  const marqueeItems = [
+    'Handpicked Ethnic & Contemporary Silhouettes',
+    'Free Local Delivery in Mumbra',
+    'Direct WhatsApp Styling & Order Support',
+    'Authentic Silks, Linens & Combed Cotton',
+    '7-Day Easy Size Exchange',
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] overflow-x-hidden">
       <script
@@ -118,27 +129,27 @@ export default async function HomePage() {
       <StoreHeader categories={categories} settings={settings} content={content} />
 
       <main className="flex-1">
-        {/* 1. Modern Editorial Split Hero Section */}
-        <section className="relative bg-gradient-to-br from-[#FCF9F7] via-[#FDF2F6] to-[#F9EFE8] border-b border-[#EDE2E5]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left Copy */}
-              <div className="lg:col-span-7 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#E9DCC7] text-[#825B31] text-[11px] font-bold uppercase tracking-[0.2em] shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#B01453]" />
-                  <span>{brandName} &bull; Curated Boutique</span>
+        {/* 1. Modern 2026 Full-Width Animated Bento Hero */}
+        <section className="relative bg-gradient-to-br from-[#FCF9F7] via-[#FDF2F6] to-[#F7ECE6] border-b border-[#EDE2E5]">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-7 lg:py-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              {/* Left Editorial Copy */}
+              <div className="lg:col-span-6 space-y-4">
+                <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#E9DCC7] text-[#825B31] text-[11px] font-bold uppercase tracking-[0.2em] shadow-2xs">
+                  <Sparkles size={12} className="text-[#B01453]" />
+                  <span>{brandName} &bull; 2026 Collection</span>
                 </div>
 
-                <h1 className="font-serif-luxury text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight text-[#22161A] leading-[1.06]">
+                <h1 className="animate-fade-up-1 font-serif-luxury text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight text-[#22161A] leading-[1.04]">
                   {content?.heroHeading || 'Crafted to drape with effortless grace'}
                 </h1>
 
-                <p className="text-sm sm:text-base text-[#5C4D52] leading-relaxed max-w-xl">
+                <p className="animate-fade-up-2 text-sm sm:text-base text-[#5C4D52] leading-relaxed max-w-xl">
                   {content?.heroSubheading ||
                     'From handwoven Banarasi silks and embroidered kurtis to tailored festive ensembles, discover silhouettes made for celebrations and everyday elegance.'}
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <div className="animate-fade-up-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                   <Link
                     href={content?.heroPrimaryBtnLink || '/shop'}
                     className="px-8 py-3.5 btn-berry font-bold rounded-full text-xs sm:text-sm flex items-center justify-center gap-2 group tracking-wide"
@@ -149,71 +160,129 @@ export default async function HomePage() {
 
                   <Link
                     href={content?.heroSecondaryBtnLink || '#categories'}
-                    className="px-7 py-3.5 bg-white hover:bg-[#F7F1EE] text-[#22161A] font-semibold rounded-full text-xs sm:text-sm border border-[#DFCFD4] transition-colors text-center tracking-wide"
+                    className="px-7 py-3.5 bg-white hover:bg-[#F7F1EE] text-[#22161A] font-semibold rounded-full text-xs sm:text-sm border border-[#DFCFD4] transition-all text-center tracking-wide hover:border-[#C9A476]"
                   >
                     {content?.heroSecondaryBtnText || 'Browse Categories'}
                   </Link>
                 </div>
 
-                {/* Quick Boutique Highlights */}
-                <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#5C4D52] font-medium border-t border-[#EDE2E5]/80">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9F723B]" />
-                    Free Delivery in Mumbra
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9F723B]" />
-                    Handpicked Fabrics
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#9F723B]" />
-                    Direct WhatsApp Support
-                  </span>
+                {/* Compact Boutique Highlights Grid */}
+                <div className="pt-3 grid grid-cols-3 gap-2.5 sm:gap-3 border-t border-[#EDE2E5]">
+                  <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-2.5 sm:p-3 border border-[#EDE2E5]">
+                    <p className="font-serif-luxury font-bold text-base sm:text-lg text-[#B01453] leading-none">
+                      Free
+                    </p>
+                    <p className="text-[10px] sm:text-[11px] text-[#5C4D52] font-medium mt-1">
+                      Delivery in Mumbra
+                    </p>
+                  </div>
+                  <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-2.5 sm:p-3 border border-[#EDE2E5]">
+                    <p className="font-serif-luxury font-bold text-base sm:text-lg text-[#22161A] leading-none">
+                      {categories.length}+
+                    </p>
+                    <p className="text-[10px] sm:text-[11px] text-[#5C4D52] font-medium mt-1">
+                      Curated Categories
+                    </p>
+                  </div>
+                  <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-2.5 sm:p-3 border border-[#EDE2E5]">
+                    <p className="font-serif-luxury font-bold text-base sm:text-lg text-[#9F723B] leading-none">
+                      Direct
+                    </p>
+                    <p className="text-[10px] sm:text-[11px] text-[#5C4D52] font-medium mt-1">
+                      WhatsApp Styling
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Right Modern Layered Showcase */}
-              <div className="lg:col-span-5">
-                <div className="relative mx-auto max-w-sm lg:max-w-none">
-                  <div className="aspect-[4/4] sm:aspect-[4/4.3] lg:max-h-[440px] w-full rounded-[28px] overflow-hidden border border-[#E9DCC7] bg-white shadow-xl shadow-[#24141B]/10">
+              {/* Right 2026 Bento Lookbook Grid */}
+              <div className="lg:col-span-6">
+                <div className="grid grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                  {/* Primary Editorial Showcase */}
+                  <div
+                    className={`${
+                      heroSideCats.length >= 2 ? 'col-span-8' : 'col-span-12'
+                    } relative rounded-3xl overflow-hidden border border-[#E9DCC7] bg-white shadow-xl shadow-[#24141B]/10 group min-h-[280px] sm:min-h-[360px] lg:h-[400px]`}
+                  >
                     <StoreImage
                       src={
                         content?.heroImage ||
                         'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80'
                       }
                       alt={`${brandName} showcase`}
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#24141B]/55 via-transparent to-transparent pointer-events-none" />
+
+                    {/* Floating Animated Badge */}
+                    <Link
+                      href="/shop?filter=new"
+                      className="animate-float-slow flex items-center gap-2.5 absolute bottom-3.5 left-3.5 right-3.5 sm:right-auto bg-white/95 backdrop-blur-md border border-[#EDE2E5] rounded-2xl px-3.5 py-2.5 shadow-lg hover:border-[#B01453]/40 transition-colors"
+                    >
+                      <img
+                        src={settings?.storeLogo || DEFAULT_LOGO_PATH}
+                        alt={brandName}
+                        className="w-9 h-9 rounded-full object-cover border border-[#E9DCC7] shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-serif-luxury font-bold text-sm text-[#22161A] leading-tight truncate">
+                          New Season Edit
+                        </p>
+                        <p className="text-[11px] text-[#B01453] font-semibold">
+                          Shop Latest Styles &rarr;
+                        </p>
+                      </div>
+                    </Link>
                   </div>
 
-                  {/* Floating Lookbook Pill */}
-                  <Link
-                    href="/shop?filter=new"
-                    className="hidden sm:flex items-center gap-3 absolute -bottom-4 -left-4 bg-white/95 backdrop-blur-md border border-[#EDE2E5] rounded-2xl px-4 py-3 shadow-lg hover:border-[#B01453]/40 transition-colors"
-                  >
-                    <img
-                      src={settings?.storeLogo || DEFAULT_LOGO_PATH}
-                      alt={brandName}
-                      className="w-10 h-10 rounded-full object-cover border border-[#E9DCC7]"
-                    />
-                    <div>
-                      <p className="font-serif-luxury font-bold text-sm text-[#22161A] leading-tight">
-                        New Season Edit
-                      </p>
-                      <p className="text-[11px] text-[#B01453] font-semibold">
-                        Shop Latest Styles &rarr;
-                      </p>
+                  {/* Secondary Category Peek Stack */}
+                  {heroSideCats.length >= 2 && (
+                    <div className="col-span-4 flex flex-col gap-3 sm:gap-4 lg:h-[400px]">
+                      {heroSideCats.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          href={`/shop?category=${cat.slug}`}
+                          className="relative flex-1 rounded-2xl overflow-hidden border border-[#E9DCC7] bg-white shadow-md group"
+                        >
+                          <StoreImage
+                            src={cat.image}
+                            alt={cat.name}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#24141B]/80 via-[#24141B]/15 to-transparent" />
+                          <div className="absolute bottom-2.5 inset-x-2.5 text-white">
+                            <p className="font-serif-luxury font-bold text-xs sm:text-sm leading-tight truncate">
+                              {cat.name}
+                            </p>
+                            <span className="text-[10px] text-[#E9DCC7] font-medium">
+                              Explore &rarr;
+                            </span>
+                          </div>
+                        </Link>
+                      ))}
                     </div>
-                  </Link>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 2. Boutique Assurances Strip */}
-        <section className="bg-white border-b border-[#EDE2E5] py-5">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* 2. Animated 2026 Editorial Marquee Strip */}
+        <div className="bg-[#24141B] text-[#F7EDE2] py-2.5 overflow-hidden border-b border-[#3A232D]">
+          <div className="animate-marquee flex items-center gap-8 text-[11px] font-semibold uppercase tracking-[0.2em]">
+            {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+              <span key={idx} className="flex items-center gap-8 shrink-0">
+                <span>{item}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C9A476]" />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Boutique Assurances Strip */}
+        <section className="bg-white border-b border-[#EDE2E5] py-4">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-[#FDF2F6] text-[#B01453] flex items-center justify-center shrink-0 border border-[#F9CEE0]">
                 <PackageCheck size={17} />
@@ -272,9 +341,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. Category Showcase Grid */}
-        <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        {/* 4. Category Showcase Grid */}
+        <section id="categories" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
             <div>
               <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
                 Curated Edit
@@ -297,7 +366,7 @@ export default async function HomePage() {
               <Link
                 key={cat.id}
                 href={`/shop?category=${cat.slug}`}
-                className="group relative rounded-2xl overflow-hidden bg-white border border-[#EDE2E5] hover:border-[#C9A476] hover:shadow-xl transition-all duration-300 flex flex-col"
+                className="group relative rounded-2xl overflow-hidden bg-white border border-[#EDE2E5] hover:border-[#C9A476] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
               >
                 <div className="aspect-[4/5] w-full overflow-hidden bg-[#F7F1EE] relative">
                   {cat.image ? (
@@ -332,11 +401,11 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 4. Featured Collection */}
+        {/* 5. Featured Collection */}
         {featuredProducts.length > 0 && (
-          <section className="bg-white py-9 sm:py-12 border-y border-[#EDE2E5]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <section className="bg-white py-8 sm:py-10 border-y border-[#EDE2E5]">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+              <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
                 <div>
                   <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
                     Signature Selection
@@ -453,10 +522,10 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* 5. New Arrivals */}
+        {/* 6. New Arrivals */}
         {newArrivals.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
               <div>
                 <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
                   Just Arrived
@@ -533,9 +602,9 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* 6. Brand Story Section */}
-        <section id="about" className="bg-[#F9F0F3] py-10 sm:py-14 border-t border-[#EDE2E5]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        {/* 7. Brand Story Section */}
+        <section id="about" className="bg-[#F9F0F3] py-10 sm:py-12 border-t border-[#EDE2E5]">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="space-y-4">
               <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
                 The {brandName} Story

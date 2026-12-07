@@ -16,7 +16,7 @@ export default function StoreFooter({ settings = null }) {
 
   return (
     <footer className="bg-[#24141B] text-[#D8C9CE] text-xs border-t border-[#3A232D]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {/* Brand Column */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
@@ -171,7 +171,7 @@ export default function StoreFooter({ settings = null }) {
 
       {/* Bottom Bar */}
       <div className="border-t border-white/10 py-5 bg-[#1B0E14]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#A8959C]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#A8959C]">
           <span>&copy; {new Date().getFullYear()} {businessName}. All rights reserved.</span>
           <span>Handcrafted Ethnic &amp; Contemporary Apparel</span>
         </div>
