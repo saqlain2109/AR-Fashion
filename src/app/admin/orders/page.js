@@ -17,6 +17,10 @@ import {
   Loader2,
   ExternalLink,
   MessageSquare,
+  IndianRupee,
+  Wallet,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { formatPrice, formatDate } from '@/lib/utils';
 
@@ -33,6 +37,13 @@ export default function AdminOrdersPage() {
   const [statusVal, setStatusVal] = useState('PENDING');
   const [internalNotesVal, setInternalNotesVal] = useState('');
   const [savingOrder, setSavingOrder] = useState(false);
+
+  // Payment Entry State
+  const [payAmount, setPayAmount] = useState('');
+  const [payMethod, setPayMethod] = useState('UPI');
+  const [payReference, setPayReference] = useState('');
+  const [payNote, setPayNote] = useState('');
+  const [recordingPayment, setRecordingPayment] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState(
     (typeof window !== 'undefined' && (window.__STORE_CURRENCY_SYMBOL__ || localStorage.getItem('ar_currency_symbol'))) || '₹'
   );
@@ -82,6 +93,85 @@ export default function AdminOrdersPage() {
     setSelectedOrder(order);
     setStatusVal(order.status);
     setInternalNotesVal(order.internalNotes || '');
+    setPayAmount('');
+    setPayMethod('UPI');
+    setPayReference('');
+    setPayNote('');
+  };
+
+  const handleRecordPayment = async (e) => {
+    e.preventDefault();
+    if (!selectedOrder) return;
+    const numericAmount = parseFloat(payAmount);
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      alert('Please enter a valid payment amount greater than 0.');
+      return;
+    }
+
+    setRecordingPayment(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('ar_admin_token') : null;
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/orders/${selectedOrder.id}`, {
+        method: 'PATCH',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({
+          addPayment: {
+            amount: numericAmount,
+            method: payMethod,
+            reference: payReference,
+            note: payNote,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(`Payment of ${formatPrice(numericAmount, currencySymbol)} recorded!`);
+        setSelectedOrder(data.order);
+        setPayAmount('');
+        setPayReference('');
+        setPayNote('');
+        fetchOrders();
+      } else {
+        alert(data.error || 'Failed to record payment');
+      }
+    } catch (err) {
+      alert('Error recording payment');
+    } finally {
+      setRecordingPayment(false);
+    }
+  };
+
+  const handleRemovePayment = async (paymentId) => {
+    if (!selectedOrder || !confirm('Remove this payment entry?')) return;
+    setRecordingPayment(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('ar_admin_token') : null;
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/orders/${selectedOrder.id}`, {
+        method: 'PATCH',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ removePaymentId: paymentId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Payment entry removed.');
+        setSelectedOrder(data.order);
+        fetchOrders();
+      } else {
+        alert(data.error || 'Failed to remove payment');
+      }
+    } catch (err) {
+      alert('Error removing payment');
+    } finally {
+      setRecordingPayment(false);
+    }
   };
 
   const handleSaveOrderChanges = async () => {
@@ -233,6 +323,11 @@ export default function AdminOrdersPage() {
       <div class="totals-row"><span>Subtotal:</span><span>${formatPrice(order.subtotal, currencySymbol)}</span></div>
       <div class="totals-row"><span>Delivery Charge:</span><span>${order.shippingCharge === 0 ? 'FREE' : formatPrice(order.shippingCharge, currencySymbol)}</span></div>
       <div class="totals-row grand"><span>Total Amount:</span><span>${formatPrice(order.total, currencySymbol)}</span></div>
+      <div class="totals-row" style="color:#059669;font-weight:700;margin-top:6px;"><span>Paid Amount:</span><span>${formatPrice(order.paidAmount || 0, currencySymbol)}</span></div>
+      <div class="totals-row" style="font-weight:800;color:${Math.max(0, (order.total || 0) - (order.paidAmount || 0)) > 0 ? '#be123c' : '#059669'};">
+        <span>Balance Due:</span>
+        <span>${Math.max(0, (order.total || 0) - (order.paidAmount || 0)) === 0 ? 'PAID IN FULL' : formatPrice(Math.max(0, (order.total || 0) - (order.paidAmount || 0)), currencySymbol)}</span>
+      </div>
     </div>
 
     <div class="footer">
@@ -301,9 +396,43 @@ export default function AdminOrdersPage() {
     },
     {
       key: 'total',
-      label: 'Estimated Total',
+      label: 'Total & Paid',
       sortable: true,
-      render: (val) => <span className="font-black text-slate-900">{formatPrice(val, currencySymbol)}</span>,
+      render: (val, row) => {
+        const paid = row.paidAmount || 0;
+        const due = Math.max(0, (val || 0) - paid);
+        return (
+          <div>
+            <span className="font-black text-slate-900">{formatPrice(val, currencySymbol)}</span>
+            <div className="text-[10px] mt-0.5 space-x-1.5">
+              <span className="text-emerald-700 font-bold">Paid: {formatPrice(paid, currencySymbol)}</span>
+              {due > 0 && (
+                <span className="text-rose-600 font-bold">Due: {formatPrice(due, currencySymbol)}</span>
+              )}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'paymentStatus',
+      label: 'Payment',
+      sortable: true,
+      render: (val, row) => {
+        const paid = row.paidAmount || 0;
+        const status = val || (paid <= 0 ? 'UNPAID' : paid >= row.total ? 'PAID' : 'PARTIAL');
+        const badge =
+          status === 'PAID'
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            : status === 'PARTIAL'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-slate-100 text-slate-600 border-slate-200';
+        return (
+          <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border tracking-wider ${badge}`}>
+            {status}
+          </span>
+        );
+      },
     },
     {
       key: 'status',
@@ -346,30 +475,81 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Order Management</h1>
-          <p className="text-xs text-slate-500">
-            Review incoming WhatsApp checkout orders, update delivery statuses, add internal notes, and print receipts.
-          </p>
+      {/* Header Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              Orders &amp; Payments
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Track customer orders, record partial or full payments, update delivery status, and print invoices.
+            </p>
+          </div>
+
+          {/* Status Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/80 text-[11px] font-bold">
+            {['ALL', 'PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((st) => (
+              <button
+                key={st}
+                onClick={() => setSelectedStatusFilter(st)}
+                className={`px-3 py-1.5 rounded-xl transition-all ${
+                  selectedStatusFilter === st
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                }`}
+              >
+                {st === 'ALL' ? 'All Orders' : st}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Status Filter Badges */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200 text-xs font-bold">
-          {['ALL', 'PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setSelectedStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl transition-colors ${
-                selectedStatusFilter === st
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {st === 'ALL' ? 'All Orders' : st}
-            </button>
-          ))}
+        {/* 4 Live Order & Payment Summary Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+              Showing Orders
+            </span>
+            <span className="text-xl font-black text-slate-900 mt-1 block">
+              {orders.length}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
+              Pending Confirmation
+            </span>
+            <span className="text-xl font-black text-amber-700 mt-1 block">
+              {orders.filter((o) => o.status === 'PENDING').length}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+              Total Received
+            </span>
+            <span className="text-xl font-black text-emerald-700 mt-1 block">
+              {formatPrice(
+                orders.reduce((s, o) => s + (o.paidAmount || 0), 0),
+                currencySymbol
+              )}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 block">
+              Balance Due
+            </span>
+            <span className="text-xl font-black text-rose-700 mt-1 block">
+              {formatPrice(
+                orders
+                  .filter((o) => o.status !== 'CANCELLED')
+                  .reduce((s, o) => s + Math.max(0, (o.total || 0) - (o.paidAmount || 0)), 0),
+                currencySymbol
+              )}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -380,6 +560,16 @@ export default function AdminOrdersPage() {
         columns={columns}
         defaultSortKey="createdAt"
         defaultSortDir="desc"
+        customRowActions={(ord) => (
+          <button
+            type="button"
+            onClick={() => setInvoiceOrder(ord)}
+            title="Print / View Invoice"
+            className="p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-amber-700 hover:bg-amber-50 hover:border-amber-200 transition-all"
+          >
+            <Printer size={14} />
+          </button>
+        )}
         onView={(ord) => openOrderDrawer(ord)}
         onEdit={(ord) => openOrderDrawer(ord)}
         onDelete={(ord) => handleDeleteOrder(ord)}
@@ -553,7 +743,200 @@ export default function AdminOrdersPage() {
                   </div>
                 </div>
 
-                {/* 4. Internal Notes Editor */}
+                {/* 4. Payment Tracker & Record Payment */}
+                <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div className="flex items-center gap-2">
+                      <Wallet size={16} className="text-emerald-600" />
+                      <h4 className="font-bold text-slate-800 text-sm">Payment Tracking</h4>
+                    </div>
+                    {(() => {
+                      const paid = selectedOrder.paidAmount || 0;
+                      const pStatus =
+                        selectedOrder.paymentStatus ||
+                        (paid <= 0 ? 'UNPAID' : paid >= selectedOrder.total ? 'PAID' : 'PARTIAL');
+                      const badge =
+                        pStatus === 'PAID'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                          : pStatus === 'PARTIAL'
+                          ? 'bg-amber-100 text-amber-800 border-amber-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-200';
+                      return (
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${badge}`}>
+                          {pStatus}
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Summary Trio */}
+                  <div className="grid grid-cols-3 gap-2.5 text-center">
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-[10px] text-slate-500 uppercase font-bold block">Order Total</span>
+                      <span className="text-sm font-black text-slate-900">
+                        {formatPrice(selectedOrder.total, currencySymbol)}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <span className="text-[10px] text-emerald-700 uppercase font-bold block">Received</span>
+                      <span className="text-sm font-black text-emerald-700">
+                        {formatPrice(selectedOrder.paidAmount || 0, currencySymbol)}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                      <span className="text-[10px] text-rose-700 uppercase font-bold block">Balance Due</span>
+                      <span className="text-sm font-black text-rose-700">
+                        {formatPrice(Math.max(0, (selectedOrder.total || 0) - (selectedOrder.paidAmount || 0)), currencySymbol)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Record New Payment Form */}
+                  <form onSubmit={handleRecordPayment} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-slate-800 text-xs">Add Payment Received</span>
+                      {Math.max(0, (selectedOrder.total || 0) - (selectedOrder.paidAmount || 0)) > 0 && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPayAmount(
+                                String(Math.round(Math.max(0, (selectedOrder.total || 0) - (selectedOrder.paidAmount || 0)) / 2))
+                              )
+                            }
+                            className="px-2 py-0.5 bg-white border border-slate-300 rounded-lg text-[10px] font-bold text-slate-700 hover:bg-slate-100"
+                          >
+                            50% Advance
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPayAmount(
+                                String(Math.max(0, (selectedOrder.total || 0) - (selectedOrder.paidAmount || 0)))
+                              )
+                            }
+                            className="px-2 py-0.5 bg-emerald-600 text-white rounded-lg text-[10px] font-bold hover:bg-emerald-700"
+                          >
+                            Full Balance
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 block mb-1">
+                          Amount ({currencySymbol}) *
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          step="any"
+                          required
+                          placeholder="e.g. 500"
+                          value={payAmount}
+                          onChange={(e) => setPayAmount(e.target.value)}
+                          className="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 block mb-1">
+                          Payment Mode
+                        </label>
+                        <select
+                          value={payMethod}
+                          onChange={(e) => setPayMethod(e.target.value)}
+                          className="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"
+                        >
+                          <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                          <option value="CASH">Cash</option>
+                          <option value="BANK_TRANSFER">Bank Transfer</option>
+                          <option value="CARD">Card</option>
+                          <option value="OTHER">Other</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 block mb-1">
+                          UTR / Reference (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. GPay #4821"
+                          value={payReference}
+                          onChange={(e) => setPayReference(e.target.value)}
+                          className="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 block mb-1">
+                          Note (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Advance booking"
+                          value={payNote}
+                          onChange={(e) => setPayNote(e.target.value)}
+                          className="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={recordingPayment}
+                      className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    >
+                      {recordingPayment ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Plus size={14} />
+                      )}
+                      <span>Record Payment</span>
+                    </button>
+                  </form>
+
+                  {/* Payment History */}
+                  {selectedOrder.payments && selectedOrder.payments.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        Payment History ({selectedOrder.payments.length})
+                      </p>
+                      <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                        {selectedOrder.payments.map((p) => (
+                          <div key={p.id} className="p-2.5 bg-white flex items-center justify-between gap-2">
+                            <div>
+                              <p className="font-bold text-slate-900 text-xs">
+                                {formatPrice(p.amount, currencySymbol)}{' '}
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 ml-1">
+                                  {p.method}
+                                </span>
+                              </p>
+                              <p className="text-[10px] text-slate-400 mt-0.5">
+                                {formatDate(p.paidAt)}
+                                {p.reference ? ` • Ref: ${p.reference}` : ''}
+                                {p.note ? ` • ${p.note}` : ''}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePayment(p.id)}
+                              disabled={recordingPayment}
+                              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
+                              title="Delete payment entry"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 5. Internal Notes Editor */}
                 <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-2">
                   <div className="flex items-center gap-2">
                     <FileText size={16} className="text-indigo-600" />
@@ -723,6 +1106,18 @@ export default function AdminOrdersPage() {
                   <div className="flex justify-between text-base font-black text-[#B01453] border-t-2 border-slate-900 pt-2">
                     <span>Total:</span>
                     <span>{formatPrice(invoiceOrder.total, currencySymbol)}</span>
+                  </div>
+                  <div className="flex justify-between text-emerald-700 font-bold pt-1">
+                    <span>Paid Amount:</span>
+                    <span>{formatPrice(invoiceOrder.paidAmount || 0, currencySymbol)}</span>
+                  </div>
+                  <div className="flex justify-between font-extrabold text-slate-900">
+                    <span>Balance Due:</span>
+                    <span>
+                      {Math.max(0, (invoiceOrder.total || 0) - (invoiceOrder.paidAmount || 0)) === 0
+                        ? 'PAID IN FULL'
+                        : formatPrice(Math.max(0, (invoiceOrder.total || 0) - (invoiceOrder.paidAmount || 0)), currencySymbol)}
+                    </span>
                   </div>
                 </div>
               </div>

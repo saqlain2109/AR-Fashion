@@ -358,14 +358,14 @@ export default function UniversalDataTable({
   const visibleColumns = columnConfig.filter((c) => c.visible);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_6px_28px_-10px_rgba(15,23,42,0.08)] overflow-hidden flex flex-col">
       {/* 1. Table Top Controls Bar (Rule 2.B) */}
-      <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 sm:px-5 border-b border-slate-200/80 bg-[#FAF9FB] flex flex-wrap items-center justify-between gap-3">
         {/* Left: Search Bar & Rows Selector */}
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
           {/* Debounced Search Bar */}
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder={`Search ${title || 'records'}...`}
@@ -374,7 +374,7 @@ export default function UniversalDataTable({
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all placeholder:text-slate-400"
+              className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all placeholder:text-slate-400 shadow-2xs"
             />
             {searchTerm && (
               <button
@@ -945,8 +945,8 @@ export default function UniversalDataTable({
       >
         <table className="w-full border-collapse text-left">
           {/* Table Header */}
-          <thead className={freezeHeader ? 'sm:sticky top-0 z-20 bg-slate-100/95 backdrop-blur-xs shadow-xs' : 'bg-slate-100'}>
-            <tr className="border-b border-slate-200 text-slate-600 text-xs font-bold tracking-wider uppercase">
+          <thead className={freezeHeader ? 'sm:sticky top-0 z-20 bg-[#F4F6F9]/95 backdrop-blur-xs shadow-xs' : 'bg-[#F4F6F9]'}>
+            <tr className="border-b border-slate-200 text-slate-500 text-[11px] font-extrabold tracking-wider uppercase">
               {/* Index Column (optional pinned) */}
               <th className={`py-3 px-3 text-center w-12 ${freezeColumns ? 'sm:sticky sm:left-0 z-30 bg-slate-100' : ''}`}>
                 #
@@ -1014,7 +1014,7 @@ export default function UniversalDataTable({
                 return (
                   <tr
                     key={row.id || rowIdx}
-                    className="hover:bg-slate-50/80 transition-colors group"
+                    className="hover:bg-emerald-50/30 transition-colors group"
                   >
                     {/* Index */}
                     <td
@@ -1061,9 +1061,9 @@ export default function UniversalDataTable({
                           <button
                             onClick={() => onView(row)}
                             title="View Details"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                            className="p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 hover:border-emerald-200 transition-all"
                           >
-                            <Eye size={15} />
+                            <Eye size={14} />
                           </button>
                         )}
 
@@ -1072,9 +1072,9 @@ export default function UniversalDataTable({
                           <button
                             onClick={() => onEdit(row)}
                             title="Edit Record"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors"
+                            className="p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition-all"
                           >
-                            <Edit size={15} />
+                            <Edit size={14} />
                           </button>
                         )}
 
@@ -1083,9 +1083,9 @@ export default function UniversalDataTable({
                           <button
                             onClick={() => setDeleteModalItem(row)}
                             title="Delete Record"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                            className="p-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-200 transition-all"
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={14} />
                           </button>
                         )}
                       </div>

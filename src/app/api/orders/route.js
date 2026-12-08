@@ -33,6 +33,7 @@ export async function GET(req) {
       orderBy: { createdAt: 'desc' }, // Chronological newest first
       include: {
         items: true,
+        payments: { orderBy: { paidAt: 'desc' } },
       },
     });
 

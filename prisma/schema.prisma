@@ -90,10 +90,25 @@ model Order {
   subtotal        Float
   shippingCharge  Float
   total           Float
-  status          String      @default("PENDING") // PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  paidAmount      Float          @default(0)
+  paymentStatus   String         @default("UNPAID") // UNPAID, PARTIAL, PAID
+  status          String         @default("PENDING") // PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
   items           OrderItem[]
+  payments        OrderPayment[]
+}
+
+model OrderPayment {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount    Float
+  method    String   @default("UPI") // UPI, CASH, BANK_TRANSFER, CARD, OTHER
+  reference String?
+  note      String?
+  paidAt    DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 model OrderItem {

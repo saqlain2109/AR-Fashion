@@ -45,14 +45,22 @@ export async function GET(req) {
       }
     }
 
-    // Revenue calculation from confirmed, processing, shipped, delivered orders
-    const completedOrders = await prisma.order.findMany({
+    // Revenue & payment collection calculation from non-cancelled orders
+    const activeOrdersForFinance = await prisma.order.findMany({
       where: {
-        status: { in: ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'] },
+        status: { not: 'CANCELLED' },
       },
-      select: { total: true },
+      select: { total: true, paidAmount: true, paymentStatus: true, status: true },
     });
-    const totalRevenue = completedOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+    const totalRevenue = activeOrdersForFinance
+      .filter((o) => ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'].includes(o.status))
+      .reduce((sum, o) => sum + (o.total || 0), 0);
+    const totalCollected = activeOrdersForFinance.reduce((sum, o) => sum + (o.paidAmount || 0), 0);
+    const totalPendingBalance = activeOrdersForFinance.reduce(
+      (sum, o) => sum + Math.max(0, (o.total || 0) - (o.paidAmount || 0)),
+      0
+    );
+    const partialPaidOrders = activeOrdersForFinance.filter((o) => o.paymentStatus === 'PARTIAL').length;
 
     return NextResponse.json({
       success: true,
@@ -64,6 +72,9 @@ export async function GET(req) {
         pendingOrders,
         confirmedOrders,
         totalRevenue,
+        totalCollected,
+        totalPendingBalance,
+        partialPaidOrders,
         recentOrders: allOrders,
       },
     });

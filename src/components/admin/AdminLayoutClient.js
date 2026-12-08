@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import AdminSidebar from './AdminSidebar';
 import Link from 'next/link';
 import { ExternalLink, ShieldCheck, Loader2, Menu } from 'lucide-react';
+import BrandWordmark from '@/components/ui/BrandWordmark';
 
 export default function AdminLayoutClient({
   children,
@@ -96,7 +97,7 @@ export default function AdminLayoutClient({
   const currentUser = user || serverUser;
 
   return (
-    <div className="min-h-screen bg-slate-100 flex text-slate-800">
+    <div className="min-h-screen bg-[#F6F5F8] flex text-slate-800">
       {/* Collapsible Accordion Sidebar with Mobile Off-Canvas Support */}
       <AdminSidebar
         userRole={currentUser.role || 'ADMIN'}
@@ -108,10 +109,9 @@ export default function AdminLayoutClient({
 
       {/* Main Area Offset by Sidebar (pl-0 on mobile for 100% full screen width) */}
       <div className="flex-1 flex flex-col min-w-0 pl-0 lg:pl-64 transition-all duration-300">
-        {/* Sticky Mobile Topbar */}
-        <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-          <div className="flex items-center gap-3">
-            {/* Mobile Hamburger Toggle (Rule 4) */}
+        {/* Sticky Modern Admin Topbar */}
+        <header className="h-[68px] bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
@@ -121,37 +121,39 @@ export default function AdminLayoutClient({
               <Menu size={22} />
             </button>
 
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={20} className="text-emerald-600 shrink-0" />
-              <span className="font-extrabold text-slate-900 text-sm tracking-tight truncate max-w-[160px] sm:max-w-none">
-                {storeName}
-              </span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-full overflow-hidden border border-[#E9DCC7] bg-white shrink-0 hidden sm:block shadow-2xs">
+                <img
+                  src={initialStoreBrand?.logo || '/images/adaa-boutique-logo.jpg'}
+                  alt={storeName}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <BrandWordmark name={storeName} size="sm" />
             </div>
             <span className="text-slate-300 hidden md:inline">|</span>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:inline">
-              Store Administration
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full uppercase tracking-wider hidden md:inline">
+              Admin Workspace
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* View Live Storefront Button */}
+          <div className="flex items-center gap-2 sm:gap-3.5">
             <Link
               href="/"
               target="_blank"
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] sm:text-xs font-bold transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 text-slate-700 text-[11px] sm:text-xs font-bold transition-all"
             >
               <ExternalLink size={13} />
-              <span className="hidden sm:inline">View Public Store</span>
+              <span className="hidden sm:inline">Live Storefront</span>
               <span className="sm:hidden">Store</span>
             </Link>
 
-            {/* Administrator Profile Pill */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-slate-900 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 pl-2.5 border-l border-slate-200">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-900 to-slate-700 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
                 {currentUser.name ? currentUser.name[0].toUpperCase() : 'A'}
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-xs font-bold text-slate-800 leading-tight">
+                <p className="text-xs font-bold text-slate-900 leading-tight">
                   {currentUser.name || 'Store Owner'}
                 </p>
                 <p className="text-[10px] text-slate-400 font-medium">{currentUser.email}</p>
@@ -161,7 +163,7 @@ export default function AdminLayoutClient({
         </header>
 
         {/* Page Content: full width with responsive padding */}
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-7 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
