@@ -10,3 +10,8 @@ node_modules
 scratch/
 uploads/
 public/uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+prisma/*.db*
