@@ -1,23 +1,31 @@
 import { NextResponse } from 'next/server';
-import { getAuthUser } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { verifyAdminSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
-  const authPayload = getAuthUser(req);
-  if (!authPayload) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const result = await verifyAdminSession(req);
+
+  if (!result.valid) {
+    const response = NextResponse.json(
+      {
+        error:
+          result.reason === 'session_replaced'
+            ? 'Signed out because your account was logged in from another device.'
+            : result.reason === 'timeout'
+            ? 'Session expired due to 15 minutes of inactivity.'
+            : 'Unauthorized',
+        reason: result.reason,
+      },
+      { status: 401 }
+    );
+    response.cookies.set('ar_admin_token', '', {
+      httpOnly: true,
+      expires: new Date(0),
+      path: '/',
+    });
+    return response;
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: authPayload.id },
-    select: { id: true, name: true, email: true, role: true, createdAt: true },
-  });
-
-  if (!user) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  }
-
-  return NextResponse.json({ success: true, user });
+  return NextResponse.json({ success: true, user: result.user });
 }

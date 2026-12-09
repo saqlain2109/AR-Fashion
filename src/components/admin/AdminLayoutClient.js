@@ -43,39 +43,82 @@ export default function AdminLayoutClient({
       return;
     }
 
-    // Check token from localStorage if not available from server cookie
     const token = typeof window !== 'undefined' ? localStorage.getItem('ar_admin_token') : null;
     if (!token && !serverUser) {
-      // Not authenticated: redirect to secret login page
       router.replace('/adminarif');
       return;
     }
 
-    if (!user) {
-      // Fetch current authenticated user profile
-      fetch('/api/auth/me', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success && data.user) {
-            setUser(data.user);
-          } else {
-            localStorage.removeItem('ar_admin_token');
-            router.replace('/admin/login');
-          }
-        })
-        .catch(() => {
-          localStorage.removeItem('ar_admin_token');
-          router.replace('/admin/login');
-        })
-        .finally(() => {
-          setCheckingAuth(false);
+    let cancelled = false;
+
+    const verifySession = async () => {
+      try {
+        const latestToken = typeof window !== 'undefined' ? localStorage.getItem('ar_admin_token') : null;
+        const res = await fetch('/api/auth/me', {
+          headers: latestToken ? { Authorization: `Bearer ${latestToken}` } : {},
+          credentials: 'include',
         });
-    } else {
-      setCheckingAuth(false);
-    }
+        const data = await res.json();
+        if (cancelled) return;
+
+        if (res.ok && data.success && data.user) {
+          setUser(data.user);
+        } else {
+          localStorage.removeItem('ar_admin_token');
+          const reasonParam = data?.reason ? `?reason=${encodeURIComponent(data.reason)}` : '';
+          router.replace(`/adminarif${reasonParam}`);
+        }
+      } catch {
+        if (!cancelled && !user && !serverUser) {
+          localStorage.removeItem('ar_admin_token');
+          router.replace('/adminarif');
+        }
+      } finally {
+        if (!cancelled) setCheckingAuth(false);
+      }
+    };
+
+    verifySession();
+
+    // Poll every 60s to enforce single-session login & server-side idle expiry
+    const interval = setInterval(verifySession, 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [pathname, isLoginPage, serverUser]);
+
+  // Client-side 15-minute inactivity auto-logout
+  useEffect(() => {
+    if (isLoginPage) return;
+
+    const IDLE_LIMIT_MS = 15 * 60 * 1000;
+    let idleTimer;
+
+    const handleAutoLogout = async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      } catch {}
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('ar_admin_token');
+      }
+      router.replace('/adminarif?reason=timeout');
+    };
+
+    const resetIdleTimer = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(handleAutoLogout, IDLE_LIMIT_MS);
+    };
+
+    const activityEvents = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+    activityEvents.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    return () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      activityEvents.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+    };
+  }, [isLoginPage, router]);
 
   // If on login page, render child directly without sidebar
   if (isLoginPage) {

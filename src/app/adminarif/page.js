@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Lock,
@@ -29,6 +29,18 @@ export default function SecretAdminLoginPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get('reason');
+    if (reason === 'timeout') {
+      setNotice('Your session timed out after 15 minutes of inactivity. Please sign in again.');
+    } else if (reason === 'session_replaced') {
+      setNotice('You were signed out because this admin account logged in from another device or browser.');
+    }
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -91,6 +103,14 @@ export default function SecretAdminLoginPage() {
             {requires2FA ? 'Two-Factor Verification' : 'Store Management Portal'}
           </p>
         </div>
+
+        {/* Session timeout / single-session notice */}
+        {notice && !error && (
+          <div className="mb-5 p-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold rounded-xl flex items-center gap-2.5">
+            <ShieldCheck size={16} className="shrink-0 text-amber-600" />
+            <span>{notice}</span>
+          </div>
+        )}
 
         {/* Error notification */}
         {error && (

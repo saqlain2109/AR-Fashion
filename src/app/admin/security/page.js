@@ -503,6 +503,45 @@ export default function AdminSecurityPage() {
           </form>
         </div>
       </div>
+
+      {/* Active Security Protections Summary */}
+      <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 className="text-sm font-bold flex items-center gap-2">
+            <ShieldCheck size={18} className="text-emerald-400" />
+            <span>Active Platform Security Protections</span>
+          </h3>
+          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+            Enforced
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-1">
+            <p className="font-bold text-emerald-300">3-Attempt Freeze</p>
+            <p className="text-[11px] text-slate-300">
+              Account &amp; IP freeze for 15 mins after 3 wrong passwords or 2FA codes.
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-1">
+            <p className="font-bold text-emerald-300">Single Active Session</p>
+            <p className="text-[11px] text-slate-300">
+              Only 1 device can stay logged in at a time; new login signs out the old one.
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-1">
+            <p className="font-bold text-emerald-300">15-Min Idle Timeout</p>
+            <p className="text-[11px] text-slate-300">
+              Automatic logout on both browser &amp; server after 15 mins of inactivity.
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-1">
+            <p className="font-bold text-emerald-300">Hidden Admin Entry</p>
+            <p className="text-[11px] text-slate-300">
+              /admin returns 404 to strangers; only /adminarif opens the login portal.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
