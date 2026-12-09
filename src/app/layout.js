@@ -1,31 +1,8 @@
 import './globals.css';
-import { Cormorant_Garamond, Dancing_Script, Plus_Jakarta_Sans } from 'next/font/google';
 import { CartProvider } from '@/components/store/CartContext';
 import CartDrawer from '@/components/store/CartDrawer';
 import { prisma } from '@/lib/prisma';
 import { getSiteUrl, DEFAULT_BRAND_NAME, DEFAULT_LOGO_PATH } from '@/lib/seo';
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif-luxury',
-  display: 'swap',
-});
-
-const dancingScript = Dancing_Script({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-brand-script',
-  display: 'swap',
-});
 
 export async function generateMetadata() {
   const siteUrl = getSiteUrl();
@@ -106,10 +83,15 @@ export async function generateMetadata() {
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${plusJakarta.variable} ${cormorant.variable} ${dancingScript.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="antialiased min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] selection:bg-[#B01453] selection:text-white">
         <CartProvider>
           {children}

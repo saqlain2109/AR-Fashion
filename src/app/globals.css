@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: 'Plus Jakarta Sans';
+  --font-serif-luxury: 'Cormorant Garamond';
+  --font-brand-script: 'Dancing Script';
   --primary: #B01453;
   --primary-hover: #8E0E42;
   --champagne-accent: #B88B4A;
