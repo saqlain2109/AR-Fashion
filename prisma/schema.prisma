@@ -8,13 +8,15 @@ generator client {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      String   @default("ADMIN") // ADMIN, STAFF, EMPLOYEE
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  password         String
+  role             String   @default("ADMIN") // ADMIN, STAFF, EMPLOYEE
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Category {
@@ -149,19 +151,46 @@ model StoreSettings {
 }
 
 model WebsiteContent {
-  id                  String   @id @default("default")
-  heroHeading         String   @default("Elevate Your Style with AR Fashion")
-  heroSubheading      String   @default("Discover the latest hand-crafted traditional & contemporary clothing collection tailored for perfection.")
-  heroImage           String?  @default("/uploads/hero-fashion.jpg")
-  heroPrimaryBtnText  String   @default("Shop New Arrivals")
-  heroPrimaryBtnLink  String   @default("/shop?filter=new")
-  heroSecondaryBtnText String  @default("Explore Categories")
-  heroSecondaryBtnLink String  @default("/#categories")
-  announcementBar     String?  @default("✨ Special Festive Offer: FREE Delivery on orders over ₹2000 across India!")
-  brandStoryTitle     String   @default("Authentic Craftsmanship & Modern Elegance")
-  brandStoryText      String   @default("At AR Fashion House, we blend heritage needlework with contemporary silhouettes. From everyday comfort to bespoke celebratory attire, every stitch represents premium craftsmanship, finest organic fabrics, and unmatched attention to detail.")
-  brandStoryImage     String?  @default("/uploads/brand-story.jpg")
-  updatedAt           DateTime @updatedAt
+  id                   String   @id @default("default")
+  heroBadgeText        String   @default("2026 Collection")
+  heroHeading          String   @default("Crafted to drape with effortless grace")
+  heroSubheading       String   @default("From handwoven Banarasi silks and embroidered kurtis to tailored festive ensembles, discover silhouettes made for celebrations and everyday elegance.")
+  heroImage            String?  @default("/uploads/hero-fashion.jpg")
+  heroPrimaryBtnText   String   @default("Explore Collection")
+  heroPrimaryBtnLink   String   @default("/shop")
+  heroSecondaryBtnText String   @default("Browse Categories")
+  heroSecondaryBtnLink String   @default("#categories")
+  heroHighlight1Title  String   @default("Free")
+  heroHighlight1Sub    String   @default("Delivery in Mumbra")
+  heroHighlight2Sub    String   @default("Curated Categories")
+  heroHighlight3Title  String   @default("Direct")
+  heroHighlight3Sub    String   @default("WhatsApp Styling")
+  heroCardBadgeTitle   String   @default("New Season Edit")
+  heroCardBadgeSub     String   @default("Shop Latest Styles")
+  announcementBar      String?  @default("Handcrafted Sarees, Kurtis & Festive Wear • Direct WhatsApp Ordering")
+  marqueeItems         String?  @default("Handpicked Ethnic & Contemporary Silhouettes|Free Local Delivery in Mumbra|Direct WhatsApp Styling & Order Support|Authentic Silks, Linens & Combed Cotton|7-Day Easy Size Exchange")
+  assurance1Title      String   @default("Careful Dispatch")
+  assurance1Sub        String   @default("Quality-checked before packing")
+  assurance2Title      String   @default("WhatsApp Styling")
+  assurance2Sub        String   @default("Direct sizing & order help")
+  assurance3Title      String   @default("Authentic Fabrics")
+  assurance3Sub        String   @default("Pure silks, linens & cotton")
+  assurance4Title      String   @default("7-Day Size Exchange")
+  assurance4Sub        String   @default("Simple guided exchange")
+  categoriesEyebrow    String   @default("Curated Edit")
+  categoriesTitle      String   @default("Shop by Category")
+  categoriesCtaText    String   @default("View All Outfits")
+  featuredEyebrow      String   @default("Signature Pieces")
+  featuredTitle        String   @default("Featured Collection")
+  featuredCtaText      String   @default("Explore All")
+  newArrivalsEyebrow   String   @default("Just Landed")
+  newArrivalsTitle     String   @default("New Arrivals")
+  newArrivalsCtaText   String   @default("View All New Arrivals")
+  brandStoryEyebrow    String?  @default("The Adaa Boutique Story")
+  brandStoryTitle      String   @default("Rooted in heritage weaves, tailored for today")
+  brandStoryText       String   @default("At Adaa Boutique, every silhouette is thoughtfully selected for breathable natural fabrics, balanced drape, and enduring hand-finishing. From intimate family gatherings to grand celebrations, we craft pieces you will reach for season after season.")
+  brandStoryImage      String?  @default("/uploads/brand-story.jpg")
+  updatedAt            DateTime @updatedAt
 }
 
 model Policy {

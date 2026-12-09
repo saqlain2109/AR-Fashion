@@ -9,7 +9,9 @@ import {
   Loader2,
   Sparkles,
   Layout,
-  ExternalLink,
+  ShieldCheck,
+  Type,
+  Megaphone,
 } from 'lucide-react';
 
 export default function AdminContentPage() {
@@ -187,6 +189,17 @@ export default function AdminContentPage() {
 
           <div className="space-y-4">
             <div className="space-y-1">
+              <label className="font-bold text-slate-700">Hero Top Pill Badge (after Brand Name)</label>
+              <input
+                type="text"
+                value={content.heroBadgeText || ''}
+                onChange={(e) => setContent({ ...content, heroBadgeText: e.target.value })}
+                placeholder="2026 Collection"
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
               <label className="font-bold text-slate-700">Hero Main Heading *</label>
               <input
                 type="text"
@@ -300,6 +313,233 @@ export default function AdminContentPage() {
                 </div>
               </div>
             </div>
+
+            {/* Hero 3 Highlight Boxes & Floating Badge */}
+            <div className="pt-3 border-t border-slate-100 space-y-3">
+              <span className="font-bold text-slate-800 block text-xs">Hero Highlight Boxes &amp; Floating Badge</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-600">Highlight 1</label>
+                  <input
+                    type="text"
+                    placeholder="Title (e.g. Free)"
+                    value={content.heroHighlight1Title || ''}
+                    onChange={(e) => setContent({ ...content, heroHighlight1Title: e.target.value })}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Subtitle (e.g. Delivery in Mumbra)"
+                    value={content.heroHighlight1Sub || ''}
+                    onChange={(e) => setContent({ ...content, heroHighlight1Sub: e.target.value })}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-600">Highlight 2 (Auto Category Count)</label>
+                  <input
+                    type="text"
+                    placeholder="Subtitle (e.g. Curated Categories)"
+                    value={content.heroHighlight2Sub || ''}
+                    onChange={(e) => setContent({ ...content, heroHighlight2Sub: e.target.value })}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-600">Highlight 3</label>
+                  <input
+                    type="text"
+                    placeholder="Title (e.g. Direct)"
+                    value={content.heroHighlight3Title || ''}
+                    onChange={(e) => setContent({ ...content, heroHighlight3Title: e.target.value })}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Subtitle (e.g. WhatsApp Styling)"
+                    value={content.heroHighlight3Sub || ''}
+                    onChange={(e) => setContent({ ...content, heroHighlight3Sub: e.target.value })}
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-600">Hero Photo Badge Title</label>
+                  <input
+                    type="text"
+                    value={content.heroCardBadgeTitle || ''}
+                    onChange={(e) => setContent({ ...content, heroCardBadgeTitle: e.target.value })}
+                    placeholder="New Season Edit"
+                    className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg font-bold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-600">Hero Photo Badge Link Text</label>
+                  <input
+                    type="text"
+                    value={content.heroCardBadgeSub || ''}
+                    onChange={(e) => setContent({ ...content, heroCardBadgeSub: e.target.value })}
+                    placeholder="Shop Latest Styles"
+                    className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Moving Marquee Strip */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+            <Megaphone size={18} className="text-emerald-600" />
+            <span>Dark Moving Marquee Strip</span>
+          </h2>
+          <div className="space-y-1.5">
+            <label className="font-bold text-slate-700">
+              Marquee Items (One item per line)
+            </label>
+            <textarea
+              rows={5}
+              value={(content.marqueeItems || '').split('|').join('\n')}
+              onChange={(e) =>
+                setContent({
+                  ...content,
+                  marqueeItems: e.target.value
+                    .split('\n')
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                    .join('|'),
+                })
+              }
+              placeholder="Handpicked Ethnic & Contemporary Silhouettes&#10;Free Local Delivery in Mumbra&#10;Direct WhatsApp Styling & Order Support"
+              className="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl leading-relaxed font-medium"
+            />
+            <p className="text-[11px] text-slate-500">
+              Each line appears as a separate scrolling highlight separated by gold dots.
+            </p>
+          </div>
+        </div>
+
+        {/* 3. Boutique Assurances Strip (4 Trust Badges) */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+            <ShieldCheck size={18} className="text-emerald-600" />
+            <span>Boutique Assurances Strip (4 Feature Badges)</span>
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((num) => (
+              <div key={num} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <span className="font-bold text-slate-800 block text-xs">Badge #{num}</span>
+                <div className="space-y-1">
+                  <label className="text-[11px] text-slate-500">Title</label>
+                  <input
+                    type="text"
+                    value={content[`assurance${num}Title`] || ''}
+                    onChange={(e) =>
+                      setContent({ ...content, [`assurance${num}Title`]: e.target.value })
+                    }
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] text-slate-500">Subtitle</label>
+                  <input
+                    type="text"
+                    value={content[`assurance${num}Sub`] || ''}
+                    onChange={(e) =>
+                      setContent({ ...content, [`assurance${num}Sub`]: e.target.value })
+                    }
+                    className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 4. Homepage Section Headings */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+            <Type size={18} className="text-emerald-600" />
+            <span>Homepage Section Headings &amp; Links</span>
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span className="font-bold text-slate-800 block text-xs">Categories Section</span>
+              <input
+                type="text"
+                placeholder="Eyebrow (e.g. Curated Edit)"
+                value={content.categoriesEyebrow || ''}
+                onChange={(e) => setContent({ ...content, categoriesEyebrow: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Heading (e.g. Shop by Category)"
+                value={content.categoriesTitle || ''}
+                onChange={(e) => setContent({ ...content, categoriesTitle: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold"
+              />
+              <input
+                type="text"
+                placeholder="Link Text (e.g. View All Outfits)"
+                value={content.categoriesCtaText || ''}
+                onChange={(e) => setContent({ ...content, categoriesCtaText: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+              />
+            </div>
+
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span className="font-bold text-slate-800 block text-xs">Featured Section</span>
+              <input
+                type="text"
+                placeholder="Eyebrow (e.g. Signature Selection)"
+                value={content.featuredEyebrow || ''}
+                onChange={(e) => setContent({ ...content, featuredEyebrow: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Heading (e.g. Featured Pieces)"
+                value={content.featuredTitle || ''}
+                onChange={(e) => setContent({ ...content, featuredTitle: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold"
+              />
+              <input
+                type="text"
+                placeholder="Link Text (e.g. See All Featured)"
+                value={content.featuredCtaText || ''}
+                onChange={(e) => setContent({ ...content, featuredCtaText: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+              />
+            </div>
+
+            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span className="font-bold text-slate-800 block text-xs">New Arrivals Section</span>
+              <input
+                type="text"
+                placeholder="Eyebrow (e.g. Just Arrived)"
+                value={content.newArrivalsEyebrow || ''}
+                onChange={(e) => setContent({ ...content, newArrivalsEyebrow: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Heading (e.g. Latest Additions)"
+                value={content.newArrivalsTitle || ''}
+                onChange={(e) => setContent({ ...content, newArrivalsTitle: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg font-bold"
+              />
+              <input
+                type="text"
+                placeholder="Link Text (e.g. View All New Arrivals)"
+                value={content.newArrivalsCtaText || ''}
+                onChange={(e) => setContent({ ...content, newArrivalsCtaText: e.target.value })}
+                className="w-full p-2 bg-white border border-slate-300 rounded-lg"
+              />
+            </div>
           </div>
         </div>
 
@@ -311,6 +551,17 @@ export default function AdminContentPage() {
           </h2>
 
           <div className="space-y-4">
+            <div className="space-y-1">
+              <label className="font-bold text-slate-700">Section Eyebrow Label</label>
+              <input
+                type="text"
+                value={content.brandStoryEyebrow || ''}
+                onChange={(e) => setContent({ ...content, brandStoryEyebrow: e.target.value })}
+                placeholder="The Adaa Boutique Story"
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold"
+              />
+            </div>
+
             <div className="space-y-1">
               <label className="font-bold text-slate-700">Section Title</label>
               <input

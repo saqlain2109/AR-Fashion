@@ -19,6 +19,7 @@ import {
   Layers,
   Sparkles,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 
 export default function AdminSidebar({
@@ -68,11 +69,11 @@ export default function AdminSidebar({
     try {
       if (onCloseMobile) onCloseMobile();
       await fetch('/api/auth/logout', { method: 'POST' });
-      router.push('/admin/login');
+      router.push('/adminarif');
       router.refresh();
     } catch (e) {
       console.error('Logout error:', e);
-      router.push('/admin/login');
+      router.push('/adminarif');
     }
   };
 
@@ -88,6 +89,7 @@ export default function AdminSidebar({
     { label: 'Store Settings', href: '/admin/settings', icon: Settings },
     { label: 'Website Content', href: '/admin/content', icon: Globe },
     { label: 'Policies', href: '/admin/policies', icon: FileText },
+    { label: 'Security & 2FA', href: '/admin/security', icon: ShieldCheck },
   ];
 
   const isActive = (href) => {

@@ -111,13 +111,15 @@ export default async function HomePage() {
     priceRange: '₹₹',
   };
 
-  const marqueeItems = [
-    'Handpicked Ethnic & Contemporary Silhouettes',
-    'Free Local Delivery in Mumbra',
-    'Direct WhatsApp Styling & Order Support',
-    'Authentic Silks, Linens & Combed Cotton',
-    '7-Day Easy Size Exchange',
-  ];
+  const marqueeItems = content?.marqueeItems
+    ? content.marqueeItems.split('|').map((s) => s.trim()).filter(Boolean)
+    : [
+        'Handpicked Ethnic & Contemporary Silhouettes',
+        'Free Local Delivery in Mumbra',
+        'Direct WhatsApp Styling & Order Support',
+        'Authentic Silks, Linens & Combed Cotton',
+        '7-Day Easy Size Exchange',
+      ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] overflow-x-hidden">
@@ -137,7 +139,7 @@ export default async function HomePage() {
               <div className="lg:col-span-6 space-y-4">
                 <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#E9DCC7] text-[#825B31] text-[11px] font-bold uppercase tracking-[0.2em] shadow-2xs">
                   <Sparkles size={12} className="text-[#B01453]" />
-                  <span>{brandName} &bull; 2026 Collection</span>
+                  <span>{brandName} &bull; {content?.heroBadgeText || '2026 Collection'}</span>
                 </div>
 
                 <h1 className="animate-fade-up-1 font-serif-luxury text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight text-[#22161A] leading-[1.04]">
@@ -170,10 +172,10 @@ export default async function HomePage() {
                 <div className="pt-3 grid grid-cols-3 gap-2.5 sm:gap-3 border-t border-[#EDE2E5]">
                   <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-2.5 sm:p-3 border border-[#EDE2E5]">
                     <p className="font-serif-luxury font-bold text-base sm:text-lg text-[#B01453] leading-none">
-                      Free
+                      {content?.heroHighlight1Title || 'Free'}
                     </p>
                     <p className="text-[10px] sm:text-[11px] text-[#5C4D52] font-medium mt-1">
-                      Delivery in Mumbra
+                      {content?.heroHighlight1Sub || 'Delivery in Mumbra'}
                     </p>
                   </div>
                   <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-2.5 sm:p-3 border border-[#EDE2E5]">
@@ -181,15 +183,15 @@ export default async function HomePage() {
                       {categories.length}+
                     </p>
                     <p className="text-[10px] sm:text-[11px] text-[#5C4D52] font-medium mt-1">
-                      Curated Categories
+                      {content?.heroHighlight2Sub || 'Curated Categories'}
                     </p>
                   </div>
                   <div className="bg-white/80 backdrop-blur-xs rounded-2xl p-2.5 sm:p-3 border border-[#EDE2E5]">
                     <p className="font-serif-luxury font-bold text-base sm:text-lg text-[#9F723B] leading-none">
-                      Direct
+                      {content?.heroHighlight3Title || 'Direct'}
                     </p>
                     <p className="text-[10px] sm:text-[11px] text-[#5C4D52] font-medium mt-1">
-                      WhatsApp Styling
+                      {content?.heroHighlight3Sub || 'WhatsApp Styling'}
                     </p>
                   </div>
                 </div>
@@ -226,10 +228,10 @@ export default async function HomePage() {
                       />
                       <div className="min-w-0">
                         <p className="font-serif-luxury font-bold text-sm text-[#22161A] leading-tight truncate">
-                          New Season Edit
+                          {content?.heroCardBadgeTitle || 'New Season Edit'}
                         </p>
                         <p className="text-[11px] text-[#B01453] font-semibold">
-                          Shop Latest Styles &rarr;
+                          {content?.heroCardBadgeSub || 'Shop Latest Styles'} &rarr;
                         </p>
                       </div>
                     </Link>
@@ -289,10 +291,10 @@ export default async function HomePage() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-sans text-xs sm:text-sm font-bold text-[#22161A] truncate">
-                  Careful Dispatch
+                  {content?.assurance1Title || 'Careful Dispatch'}
                 </h3>
                 <p className="text-[11px] text-[#8A797F] truncate">
-                  Quality-checked before packing
+                  {content?.assurance1Sub || 'Quality-checked before packing'}
                 </p>
               </div>
             </div>
@@ -303,10 +305,10 @@ export default async function HomePage() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-sans text-xs sm:text-sm font-bold text-[#22161A] truncate">
-                  WhatsApp Styling
+                  {content?.assurance2Title || 'WhatsApp Styling'}
                 </h3>
                 <p className="text-[11px] text-[#8A797F] truncate">
-                  Direct sizing &amp; order help
+                  {content?.assurance2Sub || 'Direct sizing & order help'}
                 </p>
               </div>
             </div>
@@ -317,10 +319,10 @@ export default async function HomePage() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-sans text-xs sm:text-sm font-bold text-[#22161A] truncate">
-                  Authentic Fabrics
+                  {content?.assurance3Title || 'Authentic Fabrics'}
                 </h3>
                 <p className="text-[11px] text-[#8A797F] truncate">
-                  Pure silks, linens &amp; cotton
+                  {content?.assurance3Sub || 'Pure silks, linens & cotton'}
                 </p>
               </div>
             </div>
@@ -331,10 +333,10 @@ export default async function HomePage() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-sans text-xs sm:text-sm font-bold text-[#22161A] truncate">
-                  7-Day Size Exchange
+                  {content?.assurance4Title || '7-Day Size Exchange'}
                 </h3>
                 <p className="text-[11px] text-[#8A797F] truncate">
-                  Simple guided exchange
+                  {content?.assurance4Sub || 'Simple guided exchange'}
                 </p>
               </div>
             </div>
@@ -346,17 +348,17 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
             <div>
               <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
-                Curated Edit
+                {content?.categoriesEyebrow || 'Curated Edit'}
               </span>
               <h2 className="font-serif-luxury text-2xl sm:text-3xl font-semibold text-[#22161A] tracking-tight mt-0.5">
-                Shop by Category
+                {content?.categoriesTitle || 'Shop by Category'}
               </h2>
             </div>
             <Link
               href="/shop"
               className="flex items-center gap-1.5 text-xs font-bold text-[#B01453] hover:text-[#8E0E42] transition-colors"
             >
-              <span>View All Outfits</span>
+              <span>{content?.categoriesCtaText || 'View All Outfits'}</span>
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -408,17 +410,17 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
                 <div>
                   <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
-                    Signature Selection
+                    {content?.featuredEyebrow || 'Signature Selection'}
                   </span>
                   <h2 className="font-serif-luxury text-2xl sm:text-3xl font-semibold text-[#22161A] tracking-tight mt-0.5">
-                    Featured Pieces
+                    {content?.featuredTitle || 'Featured Pieces'}
                   </h2>
                 </div>
                 <Link
                   href="/shop?filter=featured"
                   className="flex items-center gap-1.5 text-xs font-bold text-[#B01453] hover:text-[#8E0E42] transition-colors"
                 >
-                  <span>See All Featured</span>
+                  <span>{content?.featuredCtaText || 'See All Featured'}</span>
                   <ArrowRight size={14} />
                 </Link>
               </div>
@@ -528,17 +530,17 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
               <div>
                 <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
-                  Just Arrived
+                  {content?.newArrivalsEyebrow || 'Just Arrived'}
                 </span>
                 <h2 className="font-serif-luxury text-2xl sm:text-3xl font-semibold text-[#22161A] tracking-tight mt-0.5">
-                  Latest Additions
+                  {content?.newArrivalsTitle || 'Latest Additions'}
                 </h2>
               </div>
               <Link
                 href="/shop?filter=new"
                 className="flex items-center gap-1.5 text-xs font-bold text-[#B01453] hover:text-[#8E0E42] transition-colors"
               >
-                <span>View All New Arrivals</span>
+                <span>{content?.newArrivalsCtaText || 'View All New Arrivals'}</span>
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -607,7 +609,7 @@ export default async function HomePage() {
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="space-y-4">
               <span className="text-[11px] font-bold text-[#9F723B] uppercase tracking-[0.2em]">
-                The {brandName} Story
+                {content?.brandStoryEyebrow || `The ${brandName} Story`}
               </span>
               <h2 className="font-serif-luxury text-3xl sm:text-4xl font-semibold text-[#22161A] tracking-tight leading-[1.12]">
                 {content?.brandStoryTitle || 'Rooted in heritage weaves, tailored for today'}

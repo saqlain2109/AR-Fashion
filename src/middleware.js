@@ -54,17 +54,18 @@ async function verifyJwtEdge(token) {
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
+  // Completely hide /admin/login so unauthorized visitors cannot find the login page
   if (pathname === '/admin/login') {
-    return NextResponse.next();
+    return NextResponse.rewrite(new URL('/not-found', request.url));
   }
 
+  // Block /admin and /admin/* unless authenticated; unauthenticated visitors see 404
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     const token = request.cookies.get('ar_admin_token')?.value;
     const verified = token ? await verifyJwtEdge(token) : null;
 
     if (!verified) {
-      const loginUrl = new URL('/admin/login', request.url);
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.rewrite(new URL('/not-found', request.url));
     }
   }
 

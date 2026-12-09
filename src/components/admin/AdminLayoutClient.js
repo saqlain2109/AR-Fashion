@@ -46,8 +46,8 @@ export default function AdminLayoutClient({
     // Check token from localStorage if not available from server cookie
     const token = typeof window !== 'undefined' ? localStorage.getItem('ar_admin_token') : null;
     if (!token && !serverUser) {
-      // Not authenticated: redirect to login page
-      router.replace('/admin/login');
+      // Not authenticated: redirect to secret login page
+      router.replace('/adminarif');
       return;
     }
 
