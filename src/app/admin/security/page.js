@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   ShieldCheck,
   KeyRound,
@@ -13,12 +14,20 @@ import {
   Eye,
   EyeOff,
   ShieldAlert,
+  UserCog,
 } from 'lucide-react';
 
 export default function AdminSecurityPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
+
+  // Profile (Name & Login Email) state
+  const [profileName, setProfileName] = useState('');
+  const [profileEmail, setProfileEmail] = useState('');
+  const [profilePassword, setProfilePassword] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   // Password Reset state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -63,6 +72,8 @@ export default function AdminSecurityPage() {
         if (data.success) {
           setTwoFactorEnabled(!!data.twoFactorEnabled);
           setAdminEmail(data.email || '');
+          setProfileName(data.name || '');
+          setProfileEmail(data.email || '');
         }
       } catch (e) {
         console.error(e);
@@ -72,6 +83,39 @@ export default function AdminSecurityPage() {
     }
     loadSecurityStatus();
   }, []);
+
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSavingProfile(true);
+    try {
+      const res = await fetch('/api/auth/update-profile', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({
+          name: profileName.trim(),
+          email: profileEmail.trim(),
+          currentPassword: profilePassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update profile');
+      }
+      if (data.token && typeof window !== 'undefined') {
+        localStorage.setItem('ar_admin_token', data.token);
+      }
+      setAdminEmail(data.user.email);
+      setProfilePassword('');
+      showToast('Admin name & login email updated!');
+      router.refresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
@@ -244,6 +288,69 @@ export default function AdminSecurityPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Card 0: Admin Profile (Full Name & Login Email) */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+              <UserCog size={20} />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Admin Account Details (Name &amp; Login Email)</h2>
+              <p className="text-[11px] text-slate-500">
+                Change your display name or administrator login email / username
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleProfileUpdate} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">Full Name</label>
+              <input
+                type="text"
+                required
+                value={profileName}
+                onChange={(e) => setProfileName(e.target.value)}
+                placeholder="Administrator Name"
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">Login Email / Username</label>
+              <input
+                type="email"
+                required
+                value={profileEmail}
+                onChange={(e) => setProfileEmail(e.target.value)}
+                placeholder="admin@adaaboutique.online"
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">Confirm Current Password</label>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  required
+                  value={profilePassword}
+                  onChange={(e) => setProfilePassword(e.target.value)}
+                  placeholder="Current password"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition-colors disabled:opacity-60"
+                >
+                  {savingProfile ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+                  <span>Save</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
         {/* Card 1: Two-Factor Authentication (Microsoft / Google Authenticator) */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
           <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">

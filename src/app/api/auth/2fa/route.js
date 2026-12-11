@@ -15,7 +15,7 @@ export async function GET(req) {
 
     const user = await prisma.user.findUnique({
       where: { id: authUser.id },
-      select: { email: true, twoFactorEnabled: true },
+      select: { name: true, email: true, twoFactorEnabled: true },
     });
 
     if (!user) {
@@ -24,6 +24,7 @@ export async function GET(req) {
 
     return NextResponse.json({
       success: true,
+      name: user.name,
       email: user.email,
       twoFactorEnabled: user.twoFactorEnabled,
     });
