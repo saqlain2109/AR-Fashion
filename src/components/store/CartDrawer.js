@@ -1,7 +1,8 @@
 'use client';
+import { useState, useRef } from 'react';
 import { useCart } from './CartContext';
 import { useRouter } from 'next/navigation';
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Loader2 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import Portal from '@/components/ui/Portal';
 
@@ -9,6 +10,19 @@ export default function CartDrawer() {
   const { cart, drawerOpen, setDrawerOpen, updateQuantity, removeFromCart, subtotal, totalCount, currencySymbol } =
     useCart();
   const router = useRouter();
+  const [navigatingTo, setNavigatingTo] = useState(null);
+  const navLockRef = useRef(false);
+
+  const navigateTo = (path) => {
+    if (navLockRef.current) return;
+    navLockRef.current = true;
+    setNavigatingTo(path);
+    router.push(path);
+    setTimeout(() => {
+      navLockRef.current = false;
+      setDrawerOpen(false);
+    }, 250);
+  };
 
   if (!drawerOpen) return null;
 
@@ -44,13 +58,14 @@ export default function CartDrawer() {
                   Explore our sarees, kurtis, and festive collections to add pieces to your bag.
                 </p>
                 <button
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    router.push('/shop');
-                  }}
-                  className="px-6 py-2.5 btn-berry font-bold text-xs rounded-full cursor-pointer"
+                  onClick={() => navigateTo('/shop')}
+                  disabled={Boolean(navigatingTo)}
+                  className={`px-6 py-2.5 btn-berry font-bold text-xs rounded-full cursor-pointer flex items-center gap-2 ${
+                    navigatingTo ? 'btn-processing' : ''
+                  }`}
                 >
-                  Explore Catalog
+                  {navigatingTo ? <Loader2 size={14} className="btn-spinner" /> : null}
+                  <span>Explore Catalog</span>
                 </button>
               </div>
             ) : (
@@ -64,6 +79,8 @@ export default function CartDrawer() {
                       <img
                         src={item.productImage}
                         alt={item.productName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -134,21 +151,23 @@ export default function CartDrawer() {
 
               <div className="grid grid-cols-2 gap-2">
                 <button
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    router.push('/cart');
-                  }}
-                  className="w-full py-2.5 border border-[#DFCFD4] bg-white text-[#22161A] hover:bg-[#F7F1EE] font-bold rounded-full text-xs transition-colors"
+                  onClick={() => navigateTo('/cart')}
+                  disabled={Boolean(navigatingTo)}
+                  className={`w-full py-2.5 border border-[#DFCFD4] bg-white text-[#22161A] hover:bg-[#F7F1EE] font-bold rounded-full text-xs transition-colors flex items-center justify-center gap-1.5 ${
+                    navigatingTo === '/cart' ? 'btn-processing' : ''
+                  }`}
                 >
-                  View Bag
+                  {navigatingTo === '/cart' && <Loader2 size={13} className="btn-spinner" />}
+                  <span>View Bag</span>
                 </button>
                 <button
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    router.push('/checkout');
-                  }}
-                  className="w-full py-2.5 btn-berry font-bold rounded-full text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                  onClick={() => navigateTo('/checkout')}
+                  disabled={Boolean(navigatingTo)}
+                  className={`w-full py-2.5 btn-berry font-bold rounded-full text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+                    navigatingTo === '/checkout' ? 'btn-processing' : ''
+                  }`}
                 >
+                  {navigatingTo === '/checkout' && <Loader2 size={13} className="btn-spinner" />}
                   <span>Checkout</span>
                   <ArrowRight size={14} />
                 </button>

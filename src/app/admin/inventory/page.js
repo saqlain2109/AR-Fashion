@@ -122,7 +122,7 @@ export default function AdminInventoryPage() {
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-100 border shrink-0">
             {row.mainImage ? (
-              <img src={row.mainImage} alt="" className="w-full h-full object-cover" />
+              <img src={row.mainImage} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-[9px] text-slate-400">
                 No Img

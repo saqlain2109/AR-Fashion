@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useCart } from './CartContext';
 import {
   ShoppingBag,
@@ -11,6 +11,7 @@ import {
   Minus,
   Plus,
   Camera,
+  Loader2,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { FALLBACK_PRODUCT_IMAGE } from '@/lib/imageUtils';
@@ -78,6 +79,8 @@ export default function ProductDetailClient({ product, settings }) {
   );
 
   const [quantity, setQuantity] = useState(1);
+  const [cartState, setCartState] = useState('idle'); // 'idle' | 'adding' | 'added'
+  const cartLockRef = useRef(false);
 
   const handleColourChange = (colourObj) => {
     setSelectedColour(colourObj.name);
@@ -117,8 +120,20 @@ export default function ProductDetailClient({ product, settings }) {
   const maxStock = activeVariant?.stock || 0;
 
   const handleAddToCart = () => {
-    if (isOutOfStock || !activeVariant) return;
-    addToCart(product, activeVariant, quantity);
+    if (cartLockRef.current || isOutOfStock || !activeVariant) return;
+    cartLockRef.current = true;
+    setCartState('adding');
+    const variant = activeVariant;
+    const qty = quantity;
+    // Short spinner gives clear feedback and blocks double clicks
+    setTimeout(() => {
+      addToCart(product, variant, qty);
+      setCartState('added');
+      setTimeout(() => {
+        cartLockRef.current = false;
+        setCartState('idle');
+      }, 1400);
+    }, 250);
   };
 
   const brandName = settings?.businessName || DEFAULT_BRAND_NAME;
@@ -135,6 +150,8 @@ export default function ProductDetailClient({ product, settings }) {
             key={activeImage}
             src={activeImage}
             alt={`${product.name} in ${selectedColour}`}
+            loading="eager"
+            decoding="async"
             onError={(e) => {
               e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
             }}
@@ -194,6 +211,8 @@ export default function ProductDetailClient({ product, settings }) {
                   <img
                     src={img}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
                     }}
@@ -381,15 +400,31 @@ export default function ProductDetailClient({ product, settings }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={isOutOfStock}
+            disabled={isOutOfStock || cartState !== 'idle'}
             className={`w-full py-4 rounded-full font-bold text-xs sm:text-sm tracking-wide transition-all flex items-center justify-center gap-2.5 ${
               isOutOfStock
                 ? 'bg-[#EDE2E5] text-[#8A797F] cursor-not-allowed'
+                : cartState === 'added'
+                ? 'bg-[#059669] text-white cursor-pointer'
                 : 'btn-berry cursor-pointer active:scale-[0.99]'
-            }`}
+            } ${cartState === 'adding' ? 'btn-processing' : ''}`}
           >
-            <ShoppingBag size={18} />
-            <span>{isOutOfStock ? 'Sold Out in this Combination' : 'Add to Shopping Bag'}</span>
+            {cartState === 'adding' ? (
+              <Loader2 size={18} className="btn-spinner" />
+            ) : cartState === 'added' ? (
+              <Check size={18} />
+            ) : (
+              <ShoppingBag size={18} />
+            )}
+            <span>
+              {isOutOfStock
+                ? 'Sold Out in this Combination'
+                : cartState === 'adding'
+                ? 'Adding to Bag...'
+                : cartState === 'added'
+                ? 'Added to Shopping Bag'
+                : 'Add to Shopping Bag'}
+            </span>
           </button>
 
           <a

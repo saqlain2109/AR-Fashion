@@ -20,6 +20,7 @@ import {
   Sparkles,
   X,
   ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 
 export default function AdminSidebar({
@@ -34,6 +35,7 @@ export default function AdminSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const [mastersOpen, setMastersOpen] = useState(true);
   const [storeBrand, setStoreBrand] = useState(initialStoreBrand);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem('ar_admin_sidebar_collapsed');
@@ -66,6 +68,8 @@ export default function AdminSidebar({
   };
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       if (onCloseMobile) onCloseMobile();
       await fetch('/api/auth/logout', { method: 'POST' });
@@ -310,13 +314,14 @@ export default function AdminSidebar({
 
           <button
             onClick={handleLogout}
+            disabled={loggingOut}
             title={collapsed && !isOpenMobile ? 'Logout' : undefined}
             className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-rose-400 hover:bg-rose-950/40 hover:text-rose-300 transition-colors ${
               collapsed && !isOpenMobile ? 'justify-center' : ''
-            }`}
+            } ${loggingOut ? 'btn-processing' : ''}`}
           >
-            <LogOut size={18} />
-            {(!collapsed || isOpenMobile) && <span>Logout</span>}
+            {loggingOut ? <Loader2 size={18} className="btn-spinner" /> : <LogOut size={18} />}
+            {(!collapsed || isOpenMobile) && <span>{loggingOut ? 'Logging out...' : 'Logout'}</span>}
           </button>
         </div>
       </aside>

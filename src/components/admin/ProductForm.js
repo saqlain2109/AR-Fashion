@@ -558,6 +558,8 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                         <img
                           src={previewActiveImage}
                           alt={name || 'Product'}
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
                           }}
@@ -590,6 +592,8 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                                 <img
                                   src={imgUrl}
                                   alt=""
+                                  loading="lazy"
+                                  decoding="async"
                                   onError={(e) => {
                                     e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
                                   }}

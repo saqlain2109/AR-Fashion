@@ -217,7 +217,7 @@ export default function AdminCategoriesPage() {
       render: (val) => (
         <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
           {val ? (
-            <img src={val} alt="" className="w-full h-full object-cover" />
+            <img src={val} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-semibold">
               No Img
@@ -392,7 +392,7 @@ export default function AdminCategoriesPage() {
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border shrink-0 relative group">
                       {formData.image ? (
                         <>
-                          <img src={formData.image} alt="" className="w-full h-full object-cover" />
+                          <img src={formData.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                           <button
                             type="button"
                             onClick={() => setFormData((prev) => ({ ...prev, image: '' }))}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
@@ -181,6 +181,7 @@ export async function PUT(req, { params }) {
 
     try {
       revalidatePath('/', 'layout');
+      revalidateTag('store-data');
     } catch (e) {}
 
     return NextResponse.json({ success: true, product: updatedProduct });
@@ -215,6 +216,7 @@ export async function DELETE(req, { params }) {
 
     try {
       revalidatePath('/', 'layout');
+      revalidateTag('store-data');
     } catch (e) {}
 
     return NextResponse.json({ success: true, message: 'Product deleted successfully while preserving order history.' });

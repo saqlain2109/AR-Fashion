@@ -696,7 +696,7 @@ export default function AdminOrdersPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden border shrink-0">
                             {item.productImage ? (
-                              <img src={item.productImage} alt="" className="w-full h-full object-cover" />
+                              <img src={item.productImage} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center text-[9px] text-slate-400">
                                 No Img

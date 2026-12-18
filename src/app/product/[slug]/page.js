@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getStoreSettings, getWebsiteContent, getActiveCategories } from '@/lib/cache';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import ProductDetailClient from '@/components/store/ProductDetailClient';
@@ -11,7 +12,7 @@ import { getSiteUrl, DEFAULT_BRAND_NAME } from '@/lib/seo';
 export async function generateMetadata({ params }) {
   const siteUrl = getSiteUrl();
   const [settings, product] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }).catch(() => null),
+    getStoreSettings().catch(() => null),
     prisma.product.findUnique({
       where: { slug: params.slug },
       include: { category: true },
@@ -53,8 +54,8 @@ export const revalidate = 0;
 
 export default async function ProductDetailPage({ params }) {
   const [settings, content, product, categories] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }),
-    prisma.websiteContent.findUnique({ where: { id: 'default' } }),
+    getStoreSettings(),
+    getWebsiteContent(),
     prisma.product.findUnique({
       where: { slug: params.slug },
       include: {
@@ -63,10 +64,7 @@ export default async function ProductDetailPage({ params }) {
         variants: { orderBy: { size: 'asc' } },
       },
     }),
-    prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: { displayOrder: 'asc' },
-    }),
+    getActiveCategories(),
   ]);
 
   if (!product || product.status !== 'PUBLISHED') {

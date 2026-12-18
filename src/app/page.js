@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import StoreImage from '@/components/ui/StoreImage';
+import PageTransition from '@/components/ui/PageTransition';
+import { getStoreSettings, getWebsiteContent, getHomeCategories } from '@/lib/cache';
 import {
   ArrowRight,
   ShieldCheck,
@@ -25,8 +27,8 @@ export async function generateMetadata() {
 
   try {
     const [settings, content] = await Promise.all([
-      prisma.storeSettings.findUnique({ where: { id: 'default' } }),
-      prisma.websiteContent.findUnique({ where: { id: 'default' } }),
+      getStoreSettings(),
+      getWebsiteContent(),
     ]);
     if (settings?.businessName) brandName = settings.businessName;
     if (content?.heroSubheading) description = content.heroSubheading;
@@ -49,19 +51,9 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const [settings, content, categories, featuredProducts, newArrivals] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }),
-    prisma.websiteContent.findUnique({ where: { id: 'default' } }),
-    prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: { displayOrder: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        image: true,
-        _count: { select: { products: { where: { status: 'PUBLISHED' } } } },
-      },
-    }),
+    getStoreSettings(),
+    getWebsiteContent(),
+    getHomeCategories(),
     prisma.product.findMany({
       where: { status: 'PUBLISHED', isFeatured: true },
       take: 8,
@@ -130,6 +122,7 @@ export default async function HomePage() {
 
       <StoreHeader categories={categories} settings={settings} content={content} />
 
+      <PageTransition>
       <main className="flex-1">
         {/* 1. Modern 2026 Full-Width Animated Bento Hero */}
         <section className="relative bg-gradient-to-br from-[#FCF9F7] via-[#FDF2F6] to-[#F7ECE6] border-b border-[#EDE2E5]">
@@ -207,6 +200,7 @@ export default async function HomePage() {
                     } relative rounded-3xl overflow-hidden border border-[#E9DCC7] bg-white shadow-xl shadow-[#24141B]/10 group min-h-[280px] sm:min-h-[360px] lg:h-[400px]`}
                   >
                     <StoreImage
+                      priority
                       src={
                         content?.heroImage ||
                         'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80'
@@ -659,6 +653,7 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
+      </PageTransition>
 
       <StoreFooter settings={settings} />
     </div>

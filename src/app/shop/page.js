@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { getStoreSettings, getWebsiteContent, getActiveCategories } from '@/lib/cache';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import ShopCatalogClient from '@/components/store/ShopCatalogClient';
@@ -14,7 +15,7 @@ export async function generateMetadata({ searchParams }) {
   let brandName = DEFAULT_BRAND_NAME;
 
   try {
-    const settings = await prisma.storeSettings.findUnique({ where: { id: 'default' } });
+    const settings = await getStoreSettings();
     if (settings?.businessName) brandName = settings.businessName;
   } catch {
     // Fallback
@@ -51,12 +52,9 @@ export default async function ShopPage({ searchParams }) {
   const filterType = searchParams?.filter;
 
   const [settings, content, categories] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }),
-    prisma.websiteContent.findUnique({ where: { id: 'default' } }),
-    prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: { displayOrder: 'asc' },
-    }),
+    getStoreSettings(),
+    getWebsiteContent(),
+    getActiveCategories(),
   ]);
 
   const currencySymbol = settings?.currencySymbol || '₹';

@@ -213,7 +213,7 @@ export default function AdminSettingsPage() {
                 <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 relative group">
                   {settings.storeLogo ? (
                     <>
-                      <img src={settings.storeLogo} alt="Logo" className="w-full h-full object-contain p-2" />
+                      <img src={settings.storeLogo} alt="Logo" loading="lazy" decoding="async" className="w-full h-full object-contain p-2" />
                       <button
                         type="button"
                         onClick={() => setSettings((prev) => ({ ...prev, storeLogo: null }))}

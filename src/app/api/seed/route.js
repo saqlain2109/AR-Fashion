@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { exec } from 'child_process';
 import path from 'path';
 
@@ -27,6 +27,7 @@ export async function POST(req) {
 
     try {
       revalidatePath('/', 'layout');
+      revalidateTag('store-data');
     } catch (e) {}
 
     return NextResponse.json({

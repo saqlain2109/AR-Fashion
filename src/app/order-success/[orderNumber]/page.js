@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { getStoreSettings } from '@/lib/cache';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import Link from 'next/link';
@@ -19,7 +20,7 @@ export default async function OrderSuccessPage({ params, searchParams }) {
   const waUrl = searchParams?.wa;
 
   const [settings, order] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }),
+    getStoreSettings(),
     prisma.order.findUnique({
       where: { orderNumber },
       include: { items: true },

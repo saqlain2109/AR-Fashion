@@ -1,19 +1,34 @@
 'use client';
+import { useState, useRef } from 'react';
 import { useCart } from '@/components/store/CartContext';
+import { StorePageSkeleton } from '@/components/ui/Skeletons';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, Truck, ShieldCheck } from 'lucide-react';
+import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, Truck, ShieldCheck, Loader2 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 
 export default function CartPage() {
-  const { cart, updateQuantity, removeFromCart, clearCart, subtotal, totalCount, settings, currencySymbol } = useCart();
+  const { cart, updateQuantity, removeFromCart, clearCart, subtotal, totalCount, settings, currencySymbol, isLoaded } = useCart();
   const router = useRouter();
+  const [goingToCheckout, setGoingToCheckout] = useState(false);
+  const checkoutLockRef = useRef(false);
+
+  const handleCheckout = () => {
+    if (checkoutLockRef.current) return;
+    checkoutLockRef.current = true;
+    setGoingToCheckout(true);
+    router.push('/checkout');
+  };
 
   const freeThreshold = settings?.freeShippingThreshold || 2000;
   const isFreeDelivery = subtotal >= freeThreshold;
   const progressPercent = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+
+  if (!isLoaded) {
+    return <StorePageSkeleton variant="catalog" />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] overflow-x-hidden">
@@ -61,6 +76,8 @@ export default function CartPage() {
                         <img
                           src={item.productImage}
                           alt={item.productName}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -164,11 +181,17 @@ export default function CartPage() {
               </div>
 
               <button
-                onClick={() => router.push('/checkout')}
-                className="w-full py-3.5 btn-berry font-bold text-xs sm:text-sm rounded-full flex items-center justify-center gap-2 cursor-pointer"
+                onClick={handleCheckout}
+                disabled={goingToCheckout}
+                className={`w-full py-3.5 btn-berry font-bold text-xs sm:text-sm rounded-full flex items-center justify-center gap-2 cursor-pointer ${
+                  goingToCheckout ? 'btn-processing' : ''
+                }`}
               >
-                <span>Proceed to WhatsApp Checkout</span>
-                <ArrowRight size={16} />
+                {goingToCheckout ? (
+                  <Loader2 size={16} className="btn-spinner" />
+                ) : null}
+                <span>{goingToCheckout ? 'Opening Checkout...' : 'Proceed to WhatsApp Checkout'}</span>
+                {!goingToCheckout && <ArrowRight size={16} />}
               </button>
 
               <div className="pt-2 text-[11px] text-[#8A797F] space-y-1.5">

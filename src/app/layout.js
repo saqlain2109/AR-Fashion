@@ -1,7 +1,8 @@
 import './globals.css';
 import { CartProvider } from '@/components/store/CartContext';
 import CartDrawer from '@/components/store/CartDrawer';
-import { prisma } from '@/lib/prisma';
+import RouteProgress from '@/components/ui/RouteProgress';
+import { getStoreSettings } from '@/lib/cache';
 import { getSiteUrl, DEFAULT_BRAND_NAME, DEFAULT_LOGO_PATH } from '@/lib/seo';
 
 export async function generateMetadata() {
@@ -10,7 +11,7 @@ export async function generateMetadata() {
   let logo = DEFAULT_LOGO_PATH;
 
   try {
-    const settings = await prisma.storeSettings.findUnique({ where: { id: 'default' } });
+    const settings = await getStoreSettings();
     if (settings?.businessName) brandName = settings.businessName;
     if (settings?.storeLogo) logo = settings.storeLogo;
   } catch {
@@ -94,6 +95,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className="antialiased min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] selection:bg-[#B01453] selection:text-white">
         <CartProvider>
+          <RouteProgress />
           {children}
           <CartDrawer />
         </CartProvider>

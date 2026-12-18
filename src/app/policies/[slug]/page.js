@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getStoreSettings } from '@/lib/cache';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import Link from 'next/link';
@@ -12,7 +13,7 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }) {
   const [settings, policy] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }).catch(() => null),
+    getStoreSettings().catch(() => null),
     prisma.policy.findUnique({ where: { slug: params.slug } }),
   ]);
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }) {
 
 export default async function PolicyDetailPage({ params }) {
   const [settings, policy, allPolicies] = await Promise.all([
-    prisma.storeSettings.findUnique({ where: { id: 'default' } }),
+    getStoreSettings(),
     prisma.policy.findUnique({ where: { slug: params.slug } }),
     prisma.policy.findMany({ orderBy: { title: 'asc' } }),
   ]);

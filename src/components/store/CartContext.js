@@ -23,6 +23,15 @@ export function CartProvider({ children }) {
       setIsLoaded(true);
     }
 
+    // Show cached store settings at once, then refresh in the background
+    try {
+      const cachedSettings = localStorage.getItem('ar_store_settings');
+      if (cachedSettings) {
+        const parsed = JSON.parse(cachedSettings);
+        if (parsed && typeof parsed === 'object') setSettings(parsed);
+      }
+    } catch {}
+
     async function loadStoreSettings() {
       try {
         const res = await fetch('/api/settings');
@@ -33,6 +42,9 @@ export function CartProvider({ children }) {
             window.__STORE_CURRENCY_SYMBOL__ = data.settings.currencySymbol || '₹';
             localStorage.setItem('ar_currency_symbol', data.settings.currencySymbol || '₹');
             localStorage.setItem('ar_currency_code', data.settings.currency || 'INR');
+            try {
+              localStorage.setItem('ar_store_settings', JSON.stringify(data.settings));
+            } catch {}
           }
         }
       } catch (err) {
@@ -48,6 +60,9 @@ export function CartProvider({ children }) {
         if (typeof window !== 'undefined') {
           window.__STORE_CURRENCY_SYMBOL__ = e.detail.currencySymbol || '₹';
           localStorage.setItem('ar_currency_symbol', e.detail.currencySymbol || '₹');
+          try {
+            localStorage.setItem('ar_store_settings', JSON.stringify(e.detail));
+          } catch {}
         }
       } else {
         loadStoreSettings();
@@ -140,6 +155,7 @@ export function CartProvider({ children }) {
         subtotal,
         drawerOpen,
         setDrawerOpen,
+        isLoaded,
         settings,
         currencySymbol,
         formatPrice,

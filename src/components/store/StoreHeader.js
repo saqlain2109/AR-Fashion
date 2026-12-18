@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCart } from './CartContext';
 import {
   ShoppingBag,
@@ -20,6 +20,7 @@ export default function StoreHeader({ settings = null, content = null, categorie
   const [headerSettings, setHeaderSettings] = useState(contextSettings || settings);
   const activeSettings = headerSettings || contextSettings || settings;
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -34,6 +35,12 @@ export default function StoreHeader({ settings = null, content = null, categorie
       setHeaderSettings(settings);
     }
   }, [contextSettings, settings]);
+
+  // Close the mobile menu after the route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleSettingsUpdated = (e) => {
@@ -153,6 +160,7 @@ export default function StoreHeader({ settings = null, content = null, categorie
               <img
                 src={storeLogo}
                 alt={businessName}
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
             </div>
@@ -208,7 +216,7 @@ export default function StoreHeader({ settings = null, content = null, categorie
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#F7F1EE] border border-[#EDE2E5] shrink-0">
                         {c.image ? (
-                          <img src={c.image} alt={c.name} className="w-full h-full object-cover" />
+                          <img src={c.image} alt={c.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[10px] text-[#B01453] font-bold">
                             {c.name?.slice(0, 2).toUpperCase() || 'AB'}

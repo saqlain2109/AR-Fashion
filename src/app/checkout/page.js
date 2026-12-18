@@ -1,8 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useCart } from '@/components/store/CartContext';
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
+import { StorePageSkeleton } from '@/components/ui/Skeletons';
 import { useRouter } from 'next/navigation';
 import {
   Truck,
@@ -16,7 +17,7 @@ import { formatPrice } from '@/lib/utils';
 import Link from 'next/link';
 
 export default function CheckoutPage() {
-  const { cart, subtotal, totalCount, clearCart, settings, currencySymbol } = useCart();
+  const { cart, subtotal, totalCount, clearCart, settings, currencySymbol, isLoaded } = useCart();
   const router = useRouter();
 
   // Delivery Form State
@@ -28,6 +29,7 @@ export default function CheckoutPage() {
   const [notes, setNotes] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const isMumbra =
@@ -44,6 +46,7 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
+    if (submitLockRef.current) return;
     setErrorMessage('');
 
     if (cart.length === 0) {
@@ -66,6 +69,7 @@ export default function CheckoutPage() {
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
 
     try {
@@ -110,9 +114,14 @@ export default function CheckoutPage() {
       console.error(err);
       setErrorMessage(err.message || 'An error occurred during order submission.');
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
+
+  if (!isLoaded) {
+    return <StorePageSkeleton variant="detail" />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#22161A] overflow-x-hidden">
@@ -280,7 +289,13 @@ export default function CheckoutPage() {
                     <div className="flex items-center gap-2.5">
                       <div className="w-10 h-10 rounded-xl bg-[#F7F1EE] overflow-hidden border border-[#EDE2E5] shrink-0">
                         {item.productImage && (
-                          <img src={item.productImage} alt="" className="w-full h-full object-cover" />
+                          <img
+                            src={item.productImage}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                          />
                         )}
                       </div>
                       <div className="min-w-0">
@@ -325,7 +340,9 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1da850] text-white font-bold text-xs sm:text-sm rounded-full shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className={`w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] active:bg-[#1da850] text-white font-bold text-xs sm:text-sm rounded-full shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer ${
+                  submitting ? 'btn-processing' : ''
+                }`}
               >
                 {submitting ? (
                   <>

@@ -425,6 +425,8 @@ export default function ImageUploader({
                     <img
                       src={img.url}
                       alt={`Product photograph ${globalIdx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
                       }}

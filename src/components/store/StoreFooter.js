@@ -24,6 +24,8 @@ export default function StoreFooter({ settings = null }) {
               <img
                 src={storeLogo}
                 alt={businessName}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>

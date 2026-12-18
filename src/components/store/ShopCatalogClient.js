@@ -270,7 +270,7 @@ export default function ShopCatalogClient({
                         >
                           <div className="flex items-center gap-2.5">
                             {c.image && (
-                              <img src={c.image} alt="" className="w-6 h-6 rounded-md object-cover" />
+                              <img src={c.image} alt="" loading="lazy" decoding="async" className="w-6 h-6 rounded-md object-cover" />
                             )}
                             <span>{c.name}</span>
                           </div>
@@ -454,6 +454,8 @@ export default function ShopCatalogClient({
                     <img
                       src={cardImage}
                       alt={prod.name}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
                       }}

@@ -228,7 +228,7 @@ export default function AdminContentPage() {
                 <div className="w-32 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative group">
                   {content.heroImage ? (
                     <>
-                      <img src={content.heroImage} alt="Hero" className="w-full h-full object-cover" />
+                      <img src={content.heroImage} alt="Hero" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setContent((prev) => ({ ...prev, heroImage: '' }))}
@@ -588,7 +588,7 @@ export default function AdminContentPage() {
                 <div className="w-24 h-24 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative group">
                   {content.brandStoryImage ? (
                     <>
-                      <img src={content.brandStoryImage} alt="" className="w-full h-full object-cover" />
+                      <img src={content.brandStoryImage} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setContent((prev) => ({ ...prev, brandStoryImage: '' }))}

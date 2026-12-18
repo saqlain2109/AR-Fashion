@@ -122,7 +122,7 @@ export default function AdminProductsPage() {
       render: (_, row) => (
         <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
           {row.mainImage ? (
-            <img src={row.mainImage} alt={row.name} className="w-full h-full object-cover" />
+            <img src={row.mainImage} alt={row.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400">
               No Img
@@ -300,6 +300,8 @@ export default function AdminProductsPage() {
                       <img
                         src={inspectProduct.mainImage}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     )}
