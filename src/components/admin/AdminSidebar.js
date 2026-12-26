@@ -21,6 +21,7 @@ import {
   X,
   ShieldCheck,
   Loader2,
+  MessageSquare,
 } from 'lucide-react';
 
 export default function AdminSidebar({
@@ -87,6 +88,7 @@ export default function AdminSidebar({
     { label: 'Add New Product', href: '/admin/products/new', icon: PlusCircle },
     { label: 'Inventory / Stock', href: '/admin/inventory', icon: Boxes },
     { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
+    { label: 'Reviews', href: '/admin/reviews', icon: MessageSquare },
   ];
 
   const adminOnlyItems = [

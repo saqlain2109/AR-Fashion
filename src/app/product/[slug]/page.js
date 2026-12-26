@@ -4,6 +4,7 @@ import { getStoreSettings, getWebsiteContent, getActiveCategories } from '@/lib/
 import StoreHeader from '@/components/store/StoreHeader';
 import StoreFooter from '@/components/store/StoreFooter';
 import ProductDetailClient from '@/components/store/ProductDetailClient';
+import ProductReviews from '@/components/store/ProductReviews';
 import StoreImage from '@/components/ui/StoreImage';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/utils';
@@ -62,6 +63,7 @@ export default async function ProductDetailPage({ params }) {
         category: true,
         images: { orderBy: { displayOrder: 'asc' } },
         variants: { orderBy: { size: 'asc' } },
+        reviews: { orderBy: { createdAt: 'desc' } },
       },
     }),
     getActiveCategories(),
@@ -142,6 +144,9 @@ export default async function ProductDetailPage({ params }) {
 
         {/* Interactive Client PDP */}
         <ProductDetailClient product={product} settings={settings} />
+
+        {/* Customer Reviews */}
+        <ProductReviews productId={product.id} initialReviews={product.reviews || []} />
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
